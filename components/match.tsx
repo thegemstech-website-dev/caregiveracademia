@@ -5,10 +5,14 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  Clock3,
   Columns2,
   Info,
+  Lock,
   MessageCircle,
   RotateCcw,
+  Sparkles,
+  Wallet,
 } from "lucide-react";
 import { Action } from "./ui";
 import { Photo, sizesOf } from "./photo";
@@ -96,14 +100,20 @@ export function Matcher() {
                 {question.title}
               </h2>
               <div className="options">
-                {question.options.map((o) => (
+                {question.options.map((o, i) => (
                   <button key={o.name} onClick={() => choose(o.value)}>
-                    {o.name}
-                    <ArrowRight size={19} aria-hidden />
+                    <span className="option-key" aria-hidden>
+                      {String.fromCharCode(65 + i)}
+                    </span>
+                    <span className="option-name">{o.name}</span>
+                    <span className="option-go" aria-hidden>
+                      <ArrowRight size={17} />
+                    </span>
                   </button>
                 ))}
               </div>
-              <p className="fine">
+              <p className="fine matcher-note">
+                <Lock size={14} aria-hidden />
                 Your answers stay on this page. Nothing is saved or sent.
               </p>
             </div>
@@ -126,48 +136,70 @@ function Result({
   const { good, check } = explain(first, answers);
   return (
     <div className="matcher-result">
-      <Photo src={first.image} alt={first.alt} sizes={resultSizes} />
-      <div>
+      <div className="result-photo">
+        <Photo src={first.image} alt={first.alt} sizes={resultSizes} />
+        <span className="result-ribbon">
+          <Sparkles size={15} aria-hidden />
+          Best match
+        </span>
+      </div>
+      <div className="result-body">
         <h2 ref={heading} tabIndex={-1}>
           {first.title}
         </h2>
         <p className="matcher-facts">
-          <strong>{time(first)}</strong>
-          <strong>{price(first)}</strong>
-          <span>{year} published fee</span>
+          <span className="fact-chip">
+            <Clock3 size={15} aria-hidden />
+            <strong>{time(first)}</strong>
+          </span>
+          <span className="fact-chip">
+            <Wallet size={15} aria-hidden />
+            <strong>{price(first)}</strong>
+          </span>
+          <span className="fact-note">{year} published fee</span>
         </p>
         <ul className="reasons">
           {good.map((text) => (
             <li key={text}>
-              <Check size={19} aria-hidden />
+              <span className="reason-icon">
+                <Check size={14} aria-hidden />
+              </span>
               {text}
             </li>
           ))}
           {check.map((text) => (
             <li key={text} className="caution">
-              <Info size={19} aria-hidden />
+              <span className="reason-icon">
+                <Info size={14} aria-hidden />
+              </span>
               {text}
             </li>
           ))}
         </ul>
         <div className="actions">
           <Action href={detail(first)} className="btn">
-            View course <ArrowRight size={19} />
+            View course
+            <span className="btn-go">
+              <ArrowRight size={17} />
+            </span>
           </Action>
-          <Action href={ask(first)}>
+          <Action href={ask(first)} className="result-chat">
             <MessageCircle size={18} />
             Ask on WhatsApp
           </Action>
         </div>
         {second && (
-          <p className="also">
-            Also worth a look:{" "}
-            <Action href={detail(second)}>{second.short}</Action>
-            <Action href={comparison([first, second])}>
-              <Columns2 size={17} />
+          <div className="also">
+            <span className="also-label">Also worth a look</span>
+            <Action href={detail(second)} className="also-chip">
+              {second.short}
+              <ArrowRight size={15} />
+            </Action>
+            <Action href={comparison([first, second])} className="also-chip">
+              <Columns2 size={15} />
               Compare both
             </Action>
-          </p>
+          </div>
         )}
       </div>
     </div>

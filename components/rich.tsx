@@ -29,7 +29,7 @@ function Piece({ node: n }: { node: Node }): ReactNode {
         const rest = withoutPhotos(n.kids);
         return (
           <>
-            <Photo {...picture} />
+            <Photo {...picture} className="rich-photo" />
             {words(rest) && (
               <p>
                 <Rich nodes={rest} />
@@ -50,7 +50,7 @@ function Piece({ node: n }: { node: Node }): ReactNode {
       return <Action href={href}>{inside}</Action>;
     }
     case "img":
-      return <Photo src={n.src!} alt={n.alt || ""} />;
+      return <Photo src={n.src!} alt={n.alt || ""} className="rich-photo" />;
     case "h1":
     case "h2":
       return <h2>{inside}</h2>;

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { X, Search, RotateCcw, Columns2 } from "lucide-react";
+import { X, Search, RotateCcw, Columns2, Sparkles, ArrowRight, SquareCheck } from "lucide-react";
 import {
   abroad,
   detail,
@@ -13,6 +13,7 @@ import {
 } from "@/lib/courses";
 import { useSite } from "./site";
 import { Action, CourseCard } from "./ui";
+import { SearchSelect } from "./cms-form";
 const initial = { type: "All", sort: "default", q: "", ids: [] as string[] };
 const groups = ["All", general, abroad];
 const key = "butwal-directory-v1";
@@ -150,17 +151,20 @@ export default function Directory() {
             onChange={(e) => update({ q: e.target.value })}
           />
         </label>
-        <select
-          value={sort}
-          aria-label="Sort courses"
-          onChange={(e) => update({ sort: e.target.value })}
-        >
-          <option value="default">Sort by</option>
-          <option value="fee">Lowest fee first</option>
-          <option value="duration">Shortest first</option>
-        </select>
+        <div className="directory-sort">
+          <SearchSelect
+            id="course-sort"
+            value={sort}
+            change={(v) => update({ sort: v || "default" })}
+            options={[
+              { label: "Recommended order", value: "default" },
+              { label: "Lowest fee first", value: "fee" },
+              { label: "Shortest first", value: "duration" },
+            ]}
+          />
+        </div>
       </div>
-      <div className="flex justify-between items-center mb-5 mt-2 fine">
+      <div className="directory-status">
         <span aria-live="polite">
           {results.length} {results.length === 1 ? "course" : "courses"} ·{" "}
           {ids.length} selected
@@ -191,6 +195,34 @@ export default function Directory() {
               }
             />
           ))}
+          <aside className="finder-cta">
+            <span className="finder-cta-icon">
+              <Sparkles size={22} aria-hidden />
+            </span>
+            <h3>Not sure which fits?</h3>
+            <p>Answer four quick questions and we’ll suggest a course for you.</p>
+            <Action href="/#match" className="btn">
+              Find my course
+              <span className="btn-go">
+                <ArrowRight size={16} />
+              </span>
+            </Action>
+          </aside>
+          {(results.length + 1) % 4 !== 0 && (
+            <aside className="compare-tip">
+              <span className="compare-tip-icon">
+                <SquareCheck size={22} aria-hidden />
+              </span>
+              <h3>Compare side by side</h3>
+              <p>
+                Tick <strong>Compare</strong> on two or three courses to see their
+                focus, hours and fees together.
+              </p>
+              <span className="compare-tip-count">
+                {ids.length} of 3 selected
+              </span>
+            </aside>
+          )}
         </div>
       ) : (
         <div className="empty">

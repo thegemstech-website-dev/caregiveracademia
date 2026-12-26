@@ -13,7 +13,7 @@ import {
   CalendarDays,
 } from "lucide-react";
 import { detail, price, time, type Course } from "@/lib/courses";
-import { tel } from "@/lib/site";
+import { tel, type Person } from "@/lib/site";
 import { slugify, type Item } from "@/lib/rich";
 import { Rich } from "./rich";
 import { useSite } from "./site";
@@ -60,19 +60,10 @@ export function Action({
   );
 }
 export function Brand({ onNavigate }: { onNavigate?: () => void } = {}) {
+  const { branch } = useSite();
   return (
-    <Link
-      onClick={onNavigate}
-      href="/"
-      aria-label="Caregiver Academia Butwal home"
-      className="brand"
-    >
-      <img
-        src="/images/logo.webp"
-        width={1024}
-        height={337}
-        alt="Caregiver Academia"
-      />
+    <Link onClick={onNavigate} href="/" aria-label={branch.name + " home"} className="brand">
+      <img src={branch.logo} width={1470} height={420} alt={branch.name} />
       <span>Butwal</span>
     </Link>
   );
@@ -301,8 +292,15 @@ export function Quick({ names }: { names: string[] }) {
     </>
   );
 }
-export function Trainer({ full = false }: { full?: boolean }) {
-  const t = useSite().team[0];
+export function Trainer({
+  full = false,
+  person,
+}: {
+  full?: boolean;
+  person?: Person;
+}) {
+  const lead = useSite().team[0];
+  const t = person || lead;
   if (!t) return null;
   return (
     <section className={"trainer " + (full ? "" : "wrap section")} id="team">
@@ -317,7 +315,13 @@ export function Trainer({ full = false }: { full?: boolean }) {
         <h2>{t.name}</h2>
         <h3>{t.role}</h3>
         <Rich nodes={t.bio} />
-        {!full && (
+        {full ? (
+          t.slug && (
+            <Action href={"/posts/" + t.slug + "/"}>
+              View profile <ArrowRight size={18} />
+            </Action>
+          )
+        ) : (
           <Action href="/about#team">
             Meet the team <ArrowRight size={18} />
           </Action>
@@ -348,53 +352,6 @@ export function Address() {
         <a href={tel(branch.admissions)}>{branch.admissions}</a>
       </p>
     </div>
-  );
-}
-export function Visit() {
-  const { branch } = useSite();
-  return (
-    <section className="sky">
-      <div className="wrap visit">
-        <div>
-          <Label>Kalikanagar, Butwal</Label>
-          <h2>Visit the campus</h2>
-          <Action href={branch.map} className="btn">
-            <MapPin size={18} />
-            Get directions
-          </Action>
-        </div>
-        <Address />
-      </div>
-    </section>
-  );
-}
-export function Enquire({
-  title = "Have a question?",
-  children,
-}: {
-  title?: string;
-  children?: ReactNode;
-}) {
-  const { branch } = useSite();
-  return (
-    <section className="sky">
-      <div className="wrap section flex flex-wrap items-center justify-between gap-6">
-        <div>
-          <h2>{title}</h2>
-          {children}
-        </div>
-        <div className="actions">
-          <Action href="/contact#counselling" className="btn">
-            <MessageCircle size={18} />
-            Free counselling
-          </Action>
-          <Action href={tel(branch.admissions)}>
-            <Phone size={18} />
-            {branch.admissions}
-          </Action>
-        </div>
-      </div>
-    </section>
   );
 }
 export function NextBatch({ course: c }: { course: Course }) {

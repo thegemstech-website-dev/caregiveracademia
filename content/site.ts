@@ -2,7 +2,7 @@ import type { MenuItem } from "./types.ts";
 
 /** CMS → Theme & Layout. */
 export const settings = {
-  siteName: "Caregiver Academia Butwal",
+  siteName: "National Aged Care and Research Consultant Pvt. Ltd.",
   phoneNumber: "+977 9851431007",
   email: "caregiveracademiabutwal@gmail.com",
   address: "Mahadev Path, Kalikanagar-11, Butwal, Rupandehi, Nepal",

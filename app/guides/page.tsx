@@ -1,19 +1,27 @@
-import { notFound } from "next/navigation";
-import { Action, Label, Intro, Enquire } from "@/components/ui";
+import { Action, Label, Intro } from "@/components/ui";
 import { More, Rich } from "@/components/rich";
 import { Photo } from "@/components/photo";
 import { getGuides } from "@/lib/content";
 import { need, pageMeta } from "@/lib/meta";
+import { PageExtras } from "@/components/extras";
+import { Empty } from "@/components/blocks";
 export const generateMetadata = () =>
   pageMeta("guides", "/images/notebook-760.webp");
 export default async function Page() {
   const [guides, page] = await Promise.all([getGuides(), need("guides")]);
-  if (!guides.length) notFound();
   return (
     <>
       <Intro label="Resources" title={page.title}>
         <Rich nodes={page.lead} />
       </Intro>
+      {!guides.length && (
+        <div className="wrap section">
+          <Empty>
+            New student guides are on the way. Until then, our team is happy
+            to answer your questions.
+          </Empty>
+        </div>
+      )}
       {guides.map((g, i) => (
         <article className="wrap section split" key={g.slug}>
           <Photo src={g.image} priority={!i} alt="" className="corner" />
@@ -28,9 +36,7 @@ export default async function Page() {
         </article>
       ))}
       <More sections={page.sections} />
-      <Enquire title="Preparing for your first visit?">
-        <Action href="/faq">Browse campus and training FAQs</Action>
-      </Enquire>
+      <PageExtras slug="guides" shows={["guides"]} />
     </>
   );
 }

@@ -1,29 +1,71 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Search, Plus } from "lucide-react";
-import { Action } from "@/components/ui";
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  ArrowRight,
+  Award,
+  BookOpen,
+  CalendarDays,
+  CircleHelp,
+  ClipboardCheck,
+  LayoutGrid,
+  LifeBuoy,
+  MapPin,
+  MessageCircle,
+  Plus,
+  Search,
+  Wallet,
+  X,
+} from "lucide-react";
+import { Action, Label } from "@/components/ui";
 import { Rich } from "@/components/rich";
 import { words, type Item } from "@/lib/rich";
+
 type Group = { category: string; rows: (Item & { id: string })[] };
-export default function Questions({ groups }: { groups: Group[] }) {
+const ALL = "All topics";
+
+/** An icon for a topic, picked from its name so new CMS topics still get one. */
+function topicIcon(name: string) {
+  const n = name.toLowerCase();
+  if (/course|programme|program/.test(n)) return BookOpen;
+  if (/schedule|batch|time|class/.test(n)) return CalendarDays;
+  if (/fee|cost|pay|price/.test(n)) return Wallet;
+  if (/admission|apply|enrol/.test(n)) return ClipboardCheck;
+  if (/certificate/.test(n)) return Award;
+  if (/campus|visit|location/.test(n)) return MapPin;
+  if (/support|help|career/.test(n)) return LifeBuoy;
+  return CircleHelp;
+}
+
+export default function Questions({
+  label,
+  title,
+  lead,
+  groups,
+}: {
+  label: string;
+  title: string;
+  lead?: ReactNode;
+  groups: Group[];
+}) {
   const [q, search] = useState(""),
-    [cat, filter] = useState("All topics");
+    [cat, filter] = useState(ALL);
+  const needle = q.trim().toLowerCase();
   const shown = groups
     .map((g) => ({
       ...g,
       rows: g.rows.filter(
         (row) =>
-          (cat === "All topics" || cat === g.category) &&
+          (cat === ALL || cat === g.category) &&
           (g.category + " " + row.title + " " + words(row.body))
             .toLowerCase()
-            .includes(q.trim().toLowerCase()),
+            .includes(needle),
       ),
     }))
     .filter((g) => g.rows.length);
   useEffect(() => {
     function reveal() {
       const id = location.hash.slice(1);
-      const el = document.getElementById(id);
+      const el = id && document.getElementById(id);
       if (el instanceof HTMLDetailsElement) {
         el.open = true;
         el.scrollIntoView({ block: "start" });
@@ -35,74 +77,137 @@ export default function Questions({ groups }: { groups: Group[] }) {
   }, []);
   function reset() {
     search("");
-    filter("All topics");
+    filter(ALL);
   }
+  const total = groups.reduce((n, g) => n + g.rows.length, 0);
   const matches = shown.reduce((n, g) => n + g.rows.length, 0);
+  const topics = [
+    { name: ALL, count: total, Icon: LayoutGrid },
+    ...groups.map((g) => ({
+      name: g.category,
+      count: g.rows.length,
+      Icon: topicIcon(g.category),
+    })),
+  ];
   return (
-    <section className="wrap faqs">
-      <div className="faq-search">
-        <label className="searchbox">
-          <Search size={20} />
-          <input
-            type="search"
-            aria-label="Search questions"
-            placeholder="Search questions"
-            value={q}
-            onChange={(e) => search(e.target.value)}
-          />
-        </label>
-        <select
-          aria-label="Filter questions by topic"
-          value={cat}
-          onChange={(e) => filter(e.target.value)}
-        >
-          {["All topics", ...groups.map((g) => g.category)].map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
-        {(q || cat !== "All topics") && (
-          <button className="link" onClick={reset}>
-            Clear filters
-          </button>
-        )}
-      </div>
-      <p className="sr-only" aria-live="polite">
-        {matches} {matches === 1 ? "question" : "questions"}
-      </p>
-      {shown.map((g) => (
-        <section key={g.category} className="two-col">
-          <h2>{g.category}</h2>
-          <div className="questions">
-            {g.rows.map(({ id, title, body }) => (
-              <details
-                key={id}
-                id={id}
-                onToggle={(e) => {
-                  if (e.currentTarget.open)
-                    history.replaceState(null, "", "#" + id);
-                  else if (location.hash === "#" + id)
-                    history.replaceState(null, "", location.pathname);
-                }}
-              >
-                <summary>
-                  {title}
-                  <Plus size={20} />
-                </summary>
-                <Rich nodes={body} />
-              </details>
-            ))}
-          </div>
-        </section>
-      ))}
-      {!shown.length && (
-        <div className="empty">
-          <h2>No questions found</h2>
-          <p>Try a shorter search or choose another topic.</p>
-          <Action href="/contact#counselling" className="btn">
-            Ask a counsellor
-          </Action>
+    <>
+      <section className="faq-hero">
+        <div className="wrap faq-hero-inner">
+          <Label>{label}</Label>
+          <h1>{title}</h1>
+          {lead && <div className="faq-lead">{lead}</div>}
+          <label className="faq-searchbar">
+            <Search size={20} aria-hidden />
+            <input
+              type="search"
+              aria-label="Search questions"
+              placeholder="Search questions, like fees or certificates"
+              value={q}
+              onChange={(e) => search(e.target.value)}
+            />
+            {q && (
+              <button type="button" onClick={() => search("")} aria-label="Clear search">
+                <X size={16} />
+              </button>
+            )}
+          </label>
+          <p className="faq-count" aria-live="polite">
+            {needle || cat !== ALL
+              ? `${matches} ${matches === 1 ? "question" : "questions"} found`
+              : `${total} questions in ${groups.length} topics`}
+          </p>
         </div>
-      )}
-    </section>
+      </section>
+
+      <section className="wrap faq-page">
+        <aside className="faq-side">
+          <nav className="faq-topics" aria-label="Filter questions by topic">
+            {topics.map(({ name, count, Icon }) => (
+              <button
+                key={name}
+                type="button"
+                className={"faq-topic" + (cat === name ? " is-on" : "")}
+                aria-pressed={cat === name}
+                onClick={() => filter(name)}
+              >
+                <span className="faq-topic-icon">
+                  <Icon size={16} aria-hidden />
+                </span>
+                <span className="faq-topic-name">{name}</span>
+                <span className="faq-topic-count">{count}</span>
+              </button>
+            ))}
+          </nav>
+          <div className="faq-help">
+            <span className="faq-help-icon">
+              <MessageCircle size={20} aria-hidden />
+            </span>
+            <div>
+              <strong>Still have a question?</strong>
+              <p>Our admissions team is happy to help, in person or by phone.</p>
+              <Action href="/contact#counselling" className="link">
+                Talk to admissions <ArrowRight size={16} />
+              </Action>
+            </div>
+          </div>
+        </aside>
+
+        <div className="faq-groups">
+          {shown.map((g) => {
+            const Icon = topicIcon(g.category);
+            return (
+              <section key={g.category} className="faq-group">
+                <header>
+                  <span className="faq-group-icon">
+                    <Icon size={20} aria-hidden />
+                  </span>
+                  <h2>{g.category}</h2>
+                  <span className="faq-group-count">
+                    {g.rows.length} {g.rows.length === 1 ? "question" : "questions"}
+                  </span>
+                </header>
+                <div className="questions">
+                  {g.rows.map(({ id, title, body }) => (
+                    <details
+                      key={id}
+                      id={id}
+                      onToggle={(e) => {
+                        if (e.currentTarget.open)
+                          history.replaceState(null, "", "#" + id);
+                        else if (location.hash === "#" + id)
+                          history.replaceState(null, "", location.pathname);
+                      }}
+                    >
+                      <summary>
+                        {title}
+                        <Plus size={20} />
+                      </summary>
+                      <Rich nodes={body} />
+                    </details>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+          {!shown.length && (
+            <div className="faq-empty">
+              <span className="faq-group-icon">
+                <Search size={20} aria-hidden />
+              </span>
+              <h2>No questions found</h2>
+              <p>Try a shorter search or choose another topic.</p>
+              <div className="faq-empty-actions">
+                <button type="button" className="btn outline" onClick={reset}>
+                  Clear filters
+                </button>
+                <Action href="/contact#counselling" className="btn">
+                  Ask a counsellor
+                </Action>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+    </>
   );
 }

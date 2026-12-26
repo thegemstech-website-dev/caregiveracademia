@@ -1,15 +1,29 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { MessagesSquare, Phone, Check, FileText, Send } from "lucide-react";
+import {
+  MessagesSquare,
+  Phone,
+  Check,
+  FileText,
+  Send,
+  Clock3,
+  Wallet,
+  MapPin,
+  ArrowRight,
+  ExternalLink,
+} from "lucide-react";
 import { cmsSite } from "@/lib/cms-address";
 import { price, counselling, time } from "@/lib/courses";
 import { tel } from "@/lib/site";
 import type { Section } from "@/lib/rich";
 import { Rich } from "./rich";
 import { useSite } from "./site";
-import { Action, Label } from "./ui";
+import { Action } from "./ui";
+import { CmsForm } from "./cms-form";
+import type { CmsForm as Form } from "@/lib/forms";
+import { SearchSelect } from "./cms-form";
 function SelectCourse({
   value,
   change,
@@ -21,18 +35,16 @@ function SelectCourse({
 }) {
   const { courses } = useSite();
   return (
-    <select
+    <SearchSelect
       id="programme"
       value={value}
-      onChange={(e) => change(e.target.value)}
-    >
-      <option value="">{unsure}</option>
-      {courses.map((c) => (
-        <option key={c.slug} value={c.slug}>
-          {c.title}
-        </option>
-      ))}
-    </select>
+      change={change}
+      placeholder={unsure}
+      options={[
+        { label: unsure, value: "" },
+        ...courses.map((c) => ({ label: c.title, value: c.slug })),
+      ]}
+    />
   );
 }
 const topics = [
@@ -241,7 +253,7 @@ export function EnquiryForm({
     </form>
   );
 }
-type Steps = { options?: Section; portal?: Section };
+type Steps = { options?: Section; portal?: Section; form?: Form };
 export function Admission(steps: Steps) {
   const params = useSearchParams();
   return (
@@ -256,6 +268,7 @@ export function AdmissionForm({
   initial = "",
   options,
   portal,
+  form,
 }: { initial?: string } & Steps) {
   const { ask, branch, bySlug, year } = useSite();
   // The checklist stays visible. The advice makes way for the chosen course.
@@ -286,21 +299,34 @@ export function AdmissionForm({
           <div>
             <h2>{c ? "Check the details" : options?.title}</h2>
             {c ? (
-              <div aria-live="polite">
+              <div aria-live="polite" className="admission-pick">
                 <h3>{c.title}</h3>
-                <p>
-                  <strong>{price(c)}</strong> · {year} fee
-                  <br />
-                  {time(c)} of training
-                </p>
-                <Action href={ask(c, "Fees")}>Confirm current fee</Action>
+                <ul className="about-facts">
+                  <li>
+                    <Wallet size={16} aria-hidden />
+                    {price(c)} · {year} fee
+                  </li>
+                  <li>
+                    <Clock3 size={16} aria-hidden />
+                    {time(c)} of training
+                  </li>
+                </ul>
+                <Action href={ask(c, "Fees")} className="admission-pill">
+                  <MessagesSquare size={16} />
+                  Confirm current fee
+                </Action>
               </div>
             ) : (
               <Rich nodes={advice} />
             )}
             <Rich nodes={checklist} />
-            <Action className={c ? "link" : "btn"} href={counselling(c)}>
+            <Action className={c ? "admission-pill is-green" : "btn"} href={counselling(c)}>
               Free counselling
+              {!c && (
+                <span className="btn-go">
+                  <ArrowRight size={16} />
+                </span>
+              )}
             </Action>
           </div>
         </div>
@@ -311,27 +337,59 @@ export function AdmissionForm({
             <Rich nodes={portal?.body || []} />
             <Action href={branch.portal} className={c ? "btn" : "btn outline"}>
               Continue to the admission portal
+              <ExternalLink size={16} />
             </Action>
           </div>
         </div>
-      </div>
-      <aside className="summary-box">
-        <FileText size={30} className="text-blue mb-5" />
-        <Label>Application summary</Label>
-        <h3>{c?.title || "Course undecided"}</h3>
-        <p>{c ? time(c) + " of training" : "Start with free counselling."}</p>
-        {c && (
-          <p>
-            {year} fee · {price(c)}
-          </p>
+        {form && (
+          <div className="admission-apply" id="apply">
+            <span>
+              <Send size={22} aria-hidden />
+            </span>
+            <div>
+              <h2>Apply online here</h2>
+              <p>
+                Prefer not to use the portal? Send your details and admissions
+                will contact you to confirm your place, batch and fee.
+              </p>
+              <Suspense>
+                <CmsForm form={form} defaults={{ course: c?.slug || "" }} />
+              </Suspense>
+            </div>
+          </div>
         )}
-        <hr className="my-5 border-slate-200" />
-        <p>Campus</p>
-        <b>Kalikanagar, Butwal</b>
-        <Action href={tel(branch.admissions)}>
-          <Phone size={17} />
-          {branch.admissions}
-        </Action>
+      </div>
+      <aside className="summary-box admission-summary">
+        <div className="admission-summary-top">
+          <span className="admission-summary-icon">
+            <FileText size={22} aria-hidden />
+          </span>
+          <small>Application summary</small>
+          <h3>{c?.title || "Course undecided"}</h3>
+          <p>{c ? time(c) + " of training" : "Start with free counselling."}</p>
+          {c && <strong>{price(c)}</strong>}
+          {c && <small>{year} published fee</small>}
+        </div>
+        <ul className="admission-summary-list">
+          <li>
+            <span>
+              <MapPin size={17} aria-hidden />
+            </span>
+            <div>
+              <small>Campus</small>
+              Kalikanagar, Butwal
+            </div>
+          </li>
+          <li>
+            <span>
+              <Phone size={17} aria-hidden />
+            </span>
+            <div>
+              <small>Admissions</small>
+              <Action href={tel(branch.admissions)}>{branch.admissions}</Action>
+            </div>
+          </li>
+        </ul>
       </aside>
     </section>
   );

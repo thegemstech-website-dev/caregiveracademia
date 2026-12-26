@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { CalendarDays, MessageCircle } from "lucide-react";
-import { Action } from "./ui";
+import { Action, Label } from "./ui";
+import { SearchSelect } from "./cms-form";
 import { useSite } from "./site";
 
 const round = (n: number) => Math.ceil(n / 100) * 100;
@@ -20,19 +21,15 @@ export function Planner() {
   return (
     <section className="wrap section planner" aria-labelledby="planner-title">
       <div>
+        <Label>Planner</Label>
         <h2 id="planner-title">Plan your time and savings</h2>
         <label htmlFor="plan-course">Course</label>
-        <select
+        <SearchSelect
           id="plan-course"
           value={c.slug}
-          onChange={(e) => set(e.target.value)}
-        >
-          {courses.map((item) => (
-            <option key={item.slug} value={item.slug}>
-              {item.title}
-            </option>
-          ))}
-        </select>
+          change={(v) => v && set(v)}
+          options={courses.map((item) => ({ label: item.title, value: item.slug }))}
+        />
         <label htmlFor="plan-hours">
           Training each week <output>{weekly} hours</output>
         </label>

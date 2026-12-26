@@ -80,7 +80,37 @@ Writing rules for the editor:
 
 If the CMS cannot be reached, or a required detail is missing, visitors keep seeing the last good version of the page.
 
-These parts stay in the code: layout, buttons, the course matcher’s questions and scoring, WhatsApp message templates and the fee planner. CMS screens for Theme Design, Header Management, Sections and SEO Settings do not affect this site. Page and post search titles do.
+These parts stay in the code: layout, buttons, the course matcher’s questions and scoring, WhatsApp message templates and the fee planner. CMS screens for Theme Design and Header Management do not affect this site. Page and post search titles and descriptions do.
+
+## New pages, sections, posts, categories and tags
+
+Anything added in the CMS appears on the site without a code change, in the order set in the CMS. Changes show within about 30 seconds.
+
+| In the CMS | On the site |
+| --- | --- |
+| A new published page | `/its-slug/`, with its title, description, featured image and search title |
+| Blocks on a page (text, image, gallery, video, button, posts, category, tag, section) | Shown in the page’s block order. Rows become side-by-side columns, stacked on phones |
+| A section placed on a page | Its widgets in order: headings, text, images, key-value pairs, files, and lists of posts, tags or categories |
+| A page with categories but no blocks | The posts of those categories |
+| A post outside Courses, Guides and Team | `/posts/its-slug/`, with category, tags, cover photo and related posts |
+| A category or tag | `/category/its-slug/` or `/tag/its-slug/`, listing its posts |
+| Extra blocks on a designed page (Home, Courses, Fees and the others) | Shown below that page’s design |
+
+If one post is picked in several lists on the same page, it is shown only in the first. Draft and unpublished items stay hidden, and an empty list shows a short note instead of a gap. If the CMS fails, the page shows a “Try again” message.
+
+The CMS editor currently offers only the text editor on this site’s pages. A CMS superadmin must turn on extra blocks and rows for the website before editors can add image, gallery, post or section blocks.
+
+## Footer
+
+Everything in the footer comes from **CMS → Footer Management**:
+
+- **Description, title and subtitle** are the band at the top ("Butwal campus", "Begin a caring career close to home"). Leave the title empty to hide the band.
+- **Row 0** holds that band's buttons. A `tel:` link becomes the phone button.
+- **Row 1** holds the columns, in column order. Supported sections: Logo, Title, Text, Rich text, Links, Category (lists its posts; Courses lists the courses) and Social.
+- **Row 2 and below** go in the bottom bar, such as "IT partner: TheGemsTech".
+- A link written as `Caption: value`, such as `Admissions: {admissions}`, shows as a contact row with an icon. A single link with no heading shows as a button, such as Get directions.
+- Text can use the Site details values: `{address}`, `{hours}`, `{closed}`, `{map}`, `{admissions}`, `{support}`, `{email}` and `{year}`. Writing ` · ` starts a new line.
+- Privacy and Terms come from the Legal menu.
 
 ## Where the code is
 
@@ -94,6 +124,9 @@ These parts stay in the code: layout, buttons, the course matcher’s questions 
 | lib/activities.ts | Reads the care moments and first phrases |
 | lib/hours.ts | Open or closed status from the opening hours |
 | lib/match.ts | Course matcher questions, ranking and reasons |
+| lib/blocks.ts | Turns CMS pages, sections, posts, categories and tags into blocks, without repeating a post |
+| components/blocks.tsx, archive.tsx, extras.tsx | Show blocks, category and tag lists, and extras below designed pages |
+| app/[slug], posts, category, tag | Pages, posts and lists that exist only in the CMS |
 | lib/redirects.json | Thirteen old .html paths and their destinations |
 | components/site.tsx | Shares courses, contact details and menus with browser components |
 | app/globals.css, pages.css and interactive.css | Shared design, responsive rules and motion |

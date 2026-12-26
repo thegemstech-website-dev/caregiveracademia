@@ -17,7 +17,11 @@ export type Person = {
 export type SiteData = {
   branch: {
     name: string;
+    /** The site logo from CMS → Theme & Layout. */
+    logo: string;
     operator: string;
+    /** The operating company's logo from the CMS, or "". */
+    operatorLogo: string;
     address: string;
     hours: string;
     closed: string;
@@ -34,11 +38,24 @@ export type SiteData = {
   nav: NavItem[];
   legal: { name: string; path: string }[];
   footer: {
-    heading: string;
-    links: { name: string; path: string }[];
+    /** The band above the columns: description, title and subtitle in the CMS footer. */
+    invite?: { eyebrow: string; title: string; text: string; actions: FooterLink[] };
+    /** CMS footer sections in row 1, one list per column, in column order. */
+    columns: FooterBlock[][];
+    /** Sections in row 2 and below, shown in the bottom bar. */
+    bottom: FooterBlock[];
     credit: string;
   };
 };
+/** A footer link. "Admissions: +977 98…" in the CMS becomes a caption and a value. */
+export type FooterLink = { name: string; path: string; caption?: string };
+export type FooterBlock =
+  | { kind: "logo"; src: string; alt: string }
+  | { kind: "title"; text: string }
+  | { kind: "text"; text: string }
+  | { kind: "links"; heading: string; links: FooterLink[] }
+  | { kind: "rich"; nodes: Rich[] }
+  | { kind: "social"; links: FooterLink[] };
 
 export const tel = (number: string) => "tel:" + number.replace(/[^\d+]/g, "");
 const small = "zero one two three four five six seven eight nine ten".split(

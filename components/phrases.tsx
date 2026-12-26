@@ -77,14 +77,17 @@ export function Phrases({
                 aria-pressed={i === chosen}
                 onClick={() => choose(i)}
               >
+                <span className="lang-code" aria-hidden>
+                  {item.lang.slice(0, 2).toUpperCase()}
+                </span>
                 {item.name}
               </button>
             ))}
           </div>
         )}
         {!only && l.course && (
-          <Action href={"/courses/" + l.course.slug}>
-            {l.course.name} <ArrowRight size={18} />
+          <Action href={"/courses/" + l.course.slug} className="link phrase-course">
+            {l.course.name} <ArrowRight size={16} />
           </Action>
         )}
       </div>
@@ -104,11 +107,17 @@ export function Phrases({
           <p className="script" lang={l.lang} dir={l.dir}>
             {p.text}
           </p>
-          <p className="say">{p.say}</p>
-          <p>{p.means}</p>
+          <p className="say">
+            <span className="phrase-label">Say</span>
+            {p.say}
+          </p>
+          <p className="means">
+            <span className="phrase-label">Means</span>
+            {p.means}
+          </p>
         </div>
         {voice && (
-          <button className="btn outline" onClick={speak}>
+          <button className="btn outline phrase-hear" onClick={speak}>
             <Volume2 size={19} />
             Hear it
           </button>

@@ -2,68 +2,221 @@ import "./globals.css";
 import type { ReactNode } from "react";
 import { preconnect } from "react-dom";
 import Link from "next/link";
+import {
+  ArrowUp,
+  Clock,
+  Headset,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Navigation,
+  Phone,
+} from "lucide-react";
 import { Header, MobileActions } from "@/components/navigation";
-import { Action, Brand } from "@/components/ui";
+import { Action } from "@/components/ui";
+import { Rich } from "@/components/rich";
 import { SiteProvider } from "@/components/site";
+import { OpenNow } from "@/components/open-now";
 import { getSiteData } from "@/lib/content";
-import { detail } from "@/lib/courses";
 import { readHours, schemaHours } from "@/lib/hours";
-import { tel, type SiteData } from "@/lib/site";
+import { type FooterBlock, type FooterLink, type SiteData } from "@/lib/site";
 import { origin } from "@/lib/meta";
 
 const photos = "https://res.cloudinary.com";
 
+/** Icon for a captioned footer link, from its caption or address. */
+function footIcon(l: FooterLink) {
+  const c = (l.caption || "").toLowerCase();
+  if (l.path.startsWith("mailto:") || c.includes("mail")) return <Mail size={17} />;
+  if (/support|help/.test(c)) return <Headset size={17} />;
+  if (l.path.startsWith("tel:") || /phone|call|admission/.test(c)) return <Phone size={17} />;
+  if (/hour|time|open/.test(c)) return <Clock size={17} />;
+  return <MapPin size={17} />;
+}
+/** An email address may break after the @; " · " starts a new line. */
+function soft(text: string) {
+  const lines = text.split(" · ");
+  if (lines.length > 1)
+    return lines.map((line, i) => (
+      <span key={i} className="foot-line">
+        {line}
+      </span>
+    ));
+  const at = text.indexOf("@");
+  return at < 0 ? text : (
+    <>
+      {text.slice(0, at)}@<wbr />
+      {text.slice(at + 1)}
+    </>
+  );
+}
+function FootBlock({ block, first }: { block: FooterBlock; first: boolean }) {
+  switch (block.kind) {
+    case "logo":
+      return (
+        <div className="foot-brand">
+          <Link href="/" className="brand" aria-label={block.alt + " home"}>
+            <img src={block.src} width={1470} height={420} alt={block.alt} />
+            <span>Butwal</span>
+          </Link>
+          {first && <OpenNow />}
+        </div>
+      );
+    case "title":
+      return <h3>{block.text}</h3>;
+    case "text":
+      return <p className="foot-text">{block.text}</p>;
+    case "rich":
+      return (
+        <div className="foot-text">
+          <Rich nodes={block.nodes} />
+        </div>
+      );
+    case "social":
+      return (
+        <div className="foot-social">
+          {block.links.map((l) => (
+            <Action key={l.path + l.name} href={l.path} className="foot-pill">
+              {l.name}
+            </Action>
+          ))}
+        </div>
+      );
+    case "links": {
+      const { heading, links } = block;
+      // "Caption: value" links are contact rows with an icon.
+      if (links.every((l) => l.caption))
+        return (
+          <div className="foot-info">
+            {heading && <h3>{heading}</h3>}
+            {links.map((l) => {
+              const inner = (
+                <>
+                  <span className="foot-chip" aria-hidden>
+                    {footIcon(l)}
+                  </span>
+                  <span className={l.path.startsWith("mailto:") ? "mail" : undefined}>
+                    <small>{l.caption}</small>
+                    {soft(l.name)}
+                  </span>
+                </>
+              );
+              return l.path ? (
+                <Action key={l.caption + l.name} href={l.path} className="foot-contact">
+                  {inner}
+                </Action>
+              ) : (
+                <p key={l.caption + l.name} className="foot-row">
+                  {inner}
+                </p>
+              );
+            })}
+          </div>
+        );
+      // A single link without a heading is a button, such as Get directions.
+      if (!heading && links.length === 1 && links[0].path)
+        return (
+          <Action href={links[0].path} className="foot-pill">
+            {/maps|goo\.gl|share\.google/.test(links[0].path) ? (
+              <Navigation size={16} aria-hidden />
+            ) : null}
+            {links[0].name}
+          </Action>
+        );
+      return (
+        <div>
+          {heading && <h3>{heading}</h3>}
+          <ul className="foot-links">
+            {links.map((l) => (
+              <li key={l.path + l.name}>
+                {l.path ? (
+                  <Action href={l.path} className="">
+                    {l.name}
+                  </Action>
+                ) : (
+                  l.name
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    }
+  }
+}
 function Footer({ data }: { data: SiteData }) {
-  const { branch, courses, footer, legal } = data;
+  const { footer, legal } = data;
+  const { invite, columns, bottom, credit } = footer;
   return (
     <footer>
+      <div className="foot-glow" aria-hidden />
       <div className="wrap">
+        {invite && (
+          <div className="foot-invite">
+            <div>
+              {invite.eyebrow && <p className="foot-eyebrow">{invite.eyebrow}</p>}
+              <h2>{invite.title}</h2>
+              {invite.text && <p>{invite.text}</p>}
+            </div>
+            {invite.actions.length > 0 && (
+              <div className="foot-invite-actions">
+                {invite.actions.map((a, i) =>
+                  a.path.startsWith("tel:") ? (
+                    <a key={a.path} className="btn ghost" href={a.path}>
+                      <Phone size={17} />
+                      {a.name}
+                    </a>
+                  ) : (
+                    <Action key={a.path + a.name} className={i ? "btn ghost" : "btn"} href={a.path}>
+                      {i === 0 && <MessageCircle size={18} />}
+                      {a.name}
+                    </Action>
+                  ),
+                )}
+              </div>
+            )}
+          </div>
+        )}
         <div className="foot-grid">
-          <div>
-            <Brand />
-            <p>{branch.address}</p>
-            <p>
-              {branch.hours}
-              <br />
-              {branch.closed}
-            </p>
-            <Action href={branch.map}>Get directions</Action>
-          </div>
-          <div>
-            <h3>Training programmes</h3>
-            {courses.map((c) => (
-              <Link key={c.slug} href={detail(c)}>
-                {c.short}
-              </Link>
-            ))}
-          </div>
-          <div>
-            <h3>{footer.heading}</h3>
-            {footer.links.map((l) => (
-              <Action key={l.path + l.name} href={l.path} className="">
-                {l.name}
-              </Action>
-            ))}
-          </div>
-          <div>
-            <h3>Get in touch</h3>
-            <p>Admissions</p>
-            <a href={tel(branch.admissions)}>{branch.admissions}</a>
-            <p>Student support</p>
-            <a href={tel(branch.support)}>{branch.support}</a>
-            <a className="mail" href={"mailto:" + branch.email}>
-              {branch.email}
-            </a>
-          </div>
+          {columns.map((col, i) => (
+            <div key={i} className={col.some((b) => b.kind === "logo") ? "foot-about" : undefined}>
+              {col.map((b, n) => (
+                <FootBlock key={n} block={b} first={n === 0} />
+              ))}
+            </div>
+          ))}
         </div>
         <div className="credits">
-          <span>{footer.credit || "Operated by " + branch.operator}</span>
-          <div className="flex gap-6">
+          <div className="foot-bottom">
+            {credit && <span>{credit}</span>}
+            {bottom.map((b, n) =>
+              b.kind === "links" ? (
+                <p key={n} className="foot-partner">
+                  {b.heading && <span>{b.heading}</span>}
+                  {b.links.map((l) =>
+                    l.path ? (
+                      <Action key={l.path + l.name} href={l.path}>
+                        {l.name}
+                      </Action>
+                    ) : (
+                      <strong key={l.name}>{l.name}</strong>
+                    ),
+                  )}
+                </p>
+              ) : (
+                <FootBlock key={n} block={b} first={false} />
+              ),
+            )}
+          </div>
+          <div className="foot-legal">
             {legal.map((l) => (
               <Action key={l.path} href={l.path} className="">
                 {l.name}
               </Action>
             ))}
+            <a className="foot-top" href="#top" aria-label="Back to top">
+              <ArrowUp size={20} strokeWidth={2.4} />
+            </a>
           </div>
         </div>
       </div>
@@ -82,7 +235,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     "@id": origin + "/#institute",
     name: branch.name,
     url: origin,
-    logo: origin + "/images/logo.webp",
+    logo: branch.logo.startsWith("/") ? origin + branch.logo : branch.logo,
     image: origin + "/cover.jpg",
     telephone: branch.admissions,
     email: branch.email,
@@ -108,7 +261,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   };
   return (
     <html lang="en" data-scroll-behavior="smooth">
-      <body>
+      <body id="top">
         <a href="#main" className="skip">
           Skip to content
         </a>

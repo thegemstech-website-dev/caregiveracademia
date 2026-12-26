@@ -6,6 +6,7 @@ import {
   MessagesSquare,
   Columns2,
   ArrowRight,
+  Sparkles,
 } from "lucide-react";
 import { Action, CourseCard } from "./ui";
 import { useSite } from "./site";
@@ -51,6 +52,23 @@ export function Finder({ title, note }: { title: string; note: string }) {
         {shown.map((c) => (
           <CourseCard key={c.slug} course={c} />
         ))}
+        <aside className="finder-cta">
+          <span className="finder-cta-icon">
+            <Sparkles size={22} aria-hidden />
+          </span>
+          <h3>Not sure which fits?</h3>
+          <p>Answer four quick questions and we’ll suggest a course for you.</p>
+          <Action href="/#match" className="btn">
+            Find my course
+            <span className="btn-go">
+              <ArrowRight size={16} />
+            </span>
+          </Action>
+          <Action href="/courses" className="link">
+            <Columns2 size={16} />
+            Compare all {inWords(courses.length)}
+          </Action>
+        </aside>
       </div>
       <div className="fine flex gap-3 flex-wrap items-center mt-5">
         {note}{" "}

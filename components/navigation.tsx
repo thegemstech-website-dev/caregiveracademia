@@ -3,15 +3,36 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  ChevronDown,
+  Plus,
   Menu,
   X,
   MessageCircle,
   ExternalLink,
+  ArrowRight,
+  ChevronRight,
+  House,
+  GraduationCap,
+  Wallet,
+  ClipboardCheck,
+  Users,
+  BookOpen,
+  Phone,
+  Sparkles,
+  type LucideIcon,
 } from "lucide-react";
 import { Action, Brand } from "./ui";
 import { useSite } from "./site";
 import { apply } from "@/lib/courses";
+
+const icons: Record<string, LucideIcon> = {
+  home: House,
+  courses: GraduationCap,
+  fees: Wallet,
+  admissions: ClipboardCheck,
+  about: Users,
+  resources: BookOpen,
+  contact: Phone,
+};
 
 function Links({
   mobile = false,
@@ -68,9 +89,21 @@ function Links({
               <Link
                 href={item.path}
                 aria-current={item.path === path ? "page" : undefined}
-                onClick={select}
+                aria-expanded={item.links ? open : undefined}
+                aria-controls={item.links ? id : undefined}
+                onClick={(e) => {
+                  // A label with a menu opens the menu; its page is listed inside.
+                  if (item.links) {
+                    e.preventDefault();
+                    change(open ? "" : item.name);
+                  } else select();
+                }}
               >
-                {item.name}
+                {mobile && <NavIcon name={item.name} />}
+                <span>{item.name}</span>
+                {mobile && !item.links && (
+                  <ChevronRight className="chev" size={17} aria-hidden />
+                )}
               </Link>
               {item.links && (
                 <button
@@ -79,12 +112,24 @@ function Links({
                   aria-controls={id}
                   aria-expanded={open}
                 >
-                  <ChevronDown size={15} />
+                  <span className="plus" aria-hidden>
+                    <Plus size={11} strokeWidth={2.4} />
+                  </span>
                 </button>
               )}
             </div>
             {item.links && (
               <div id={id} hidden={!open} className="flyout">
+                {!mobile && (
+                  <p className="flyout-label" aria-hidden>
+                    {item.name}
+                  </p>
+                )}
+                {!item.links.some(({ path: url }) => url === item.path) && (
+                  <Link href={item.path} onClick={select} className="flyout-home">
+                    <span>{item.name} overview</span> <ArrowRight size={15} />
+                  </Link>
+                )}
                 {item.links.map(({ name, path: url }) =>
                   url.startsWith("http") ? (
                     <a
@@ -94,11 +139,11 @@ function Links({
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      {name} <ExternalLink size={15} />
+                      <span>{name}</span> <ExternalLink size={15} />
                     </a>
                   ) : (
                     <Link href={url} key={url} onClick={select}>
-                      {name}
+                      <span>{name}</span> <ArrowRight size={15} />
                     </Link>
                   ),
                 )}
@@ -111,11 +156,27 @@ function Links({
   );
 }
 
+function NavIcon({ name }: { name: string }) {
+  const Icon = icons[name.toLowerCase()] ?? Sparkles;
+  return (
+    <span className="nav-icon" aria-hidden>
+      <Icon size={19} />
+    </span>
+  );
+}
+
 export function Header() {
   const drawer = useRef<HTMLDialogElement>(null);
   const close = () => drawer.current?.close();
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 8);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
   return (
-    <header className="site-head">
+    <header className="site-head" data-scrolled={scrolled || undefined}>
       <div className="wrap head-row">
         <Brand />
         <Links close={close} />
@@ -126,10 +187,10 @@ export function Header() {
         <button
           className="menu-trigger"
           aria-haspopup="dialog"
+          aria-label="Open menu"
           onClick={() => drawer.current?.showModal()}
         >
-          <Menu size={21} />
-          Menu
+          <Menu size={22} />
         </button>
         <dialog
           className="drawer"
@@ -140,7 +201,7 @@ export function Header() {
           }}
         >
           <div className="drawer-inner">
-            <div className="flex justify-between items-center">
+            <div className="drawer-head">
               <Brand onNavigate={close} />
               <button
                 className="iconbtn"
@@ -150,11 +211,27 @@ export function Header() {
                 <X />
               </button>
             </div>
-            <Links close={close} mobile />
-            <Link onClick={close} className="btn" href="/contact#counselling">
-              <MessageCircle size={18} />
-              Free counselling
-            </Link>
+            <div className="drawer-body">
+              <p className="drawer-label">Menu</p>
+              <Links close={close} mobile />
+            </div>
+            <div className="drawer-foot">
+              <div className="drawer-card">
+                <p className="drawer-card-title">Not sure which course fits?</p>
+                <p className="drawer-card-text">
+                  Talk to our counsellor in Butwal, free of charge.
+                </p>
+                <Link
+                  onClick={close}
+                  className="btn"
+                  href="/contact#counselling"
+                >
+                  <MessageCircle size={18} />
+                  Free counselling
+                  <ArrowRight size={17} />
+                </Link>
+              </div>
+            </div>
           </div>
         </dialog>
       </div>
@@ -190,11 +267,16 @@ export function MobileActions() {
   return (
     <div className="bottom-actions">
       <Action className="btn outline" href={ask(course)}>
-        <MessageCircle size={16} />
+        <span className="bottom-icon" aria-hidden>
+          <MessageCircle size={16} />
+        </span>
         WhatsApp
       </Action>
       <Action className="btn" href={apply(course)}>
         Apply in Butwal
+        <span className="bottom-icon" aria-hidden>
+          <ArrowRight size={16} />
+        </span>
       </Action>
     </div>
   );

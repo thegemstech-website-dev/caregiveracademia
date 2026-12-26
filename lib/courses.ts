@@ -120,7 +120,7 @@ export const comparison = (list: Course[]) =>
   "/courses?compare=" + list.map((c) => c.slug).join(",");
 export const message = (c?: Course, topic = "Fees and schedules") => {
   const start =
-    "Hello Caregiver Academia Butwal, " +
+    "Hello National Aged Care and Research Consultant, " +
     (c
       ? "I’m interested in the " +
         (c.slug === "kaigo-japan" ? "Kaigo course" : c.title) +

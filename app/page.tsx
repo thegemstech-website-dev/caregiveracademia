@@ -2,7 +2,10 @@ import {
   ArrowRight,
   Clock3,
   GraduationCap,
+  HeartHandshake,
   MapPin,
+  MessageCircle,
+  Users,
   Wallet,
 } from "lucide-react";
 import { need, pageMeta } from "@/lib/meta";
@@ -22,11 +25,11 @@ import {
   Action,
   SweepTitle,
   Trainer,
-  Visit,
   Sequence,
   FeeTable,
   Disclosures,
 } from "@/components/ui";
+import { PageExtras } from "@/components/extras";
 export const generateMetadata = () => pageMeta("home");
 /** Sections in order: course finder, a practical class, fees, questions. */
 export default async function Home() {
@@ -47,7 +50,9 @@ export default async function Home() {
         <div className="wrap hero-grid">
           <div className="hero-copy">
             <div className="place">
-              <MapPin aria-hidden size={18} />
+              <span className="place-icon">
+                <MapPin aria-hidden size={15} />
+              </span>
               Kalikanagar, Butwal
             </div>
             <h1>
@@ -71,6 +76,13 @@ export default async function Home() {
               priority
               sizes="(min-width: 1300px) 655px, (min-width: 840px) 51vw, 96vw"
             />
+            <p className="hero-badge">
+              <span>
+                <HeartHandshake aria-hidden size={20} />
+              </span>
+              <strong>Hands-on practice</strong>
+              <small>Practical classes on campus</small>
+            </p>
             <ul className="hero-facts">
               <li>
                 <GraduationCap aria-hidden />
@@ -109,11 +121,25 @@ export default async function Home() {
         </div>
       </section>
       <Matcher />
+      <div className="home-trainer" id="about">
+        <Trainer />
+      </div>
       {finder && <Finder title={finder.title} note={words(finder.body)} />}
       {practice && (
-        <section className="sky">
+        <section className="sky home-practice">
           <div className="wrap section split">
-            {practical && <Photo {...practical} className="corner" />}
+            {practical && (
+              <div className="practice-photo">
+                <Photo {...practical} className="corner" />
+                <p className="practice-badge">
+                  <span>
+                    <Users aria-hidden size={18} />
+                  </span>
+                  <strong>Guided by a trainer</strong>
+                  <small>Learn it, try it, improve it</small>
+                </p>
+              </div>
+            )}
             <div>
               <Label>How you’ll learn</Label>
               <h2>{practice.title}</h2>
@@ -141,25 +167,32 @@ export default async function Home() {
           Confirm current fee
         </Action>
       </section>
-      <div className="paper" id="about">
-        <Trainer />
-      </div>
       {questions && (
-        <section id="faq" className="wrap section two-col">
+        <section id="faq" className="wrap section two-col home-faq">
           <div>
             <Label>Before you enrol</Label>
             <h2>{questions.title}</h2>
             <Action href="/faq" className="link mt-5">
               All questions <ArrowRight size={18} />
             </Action>
+            <div className="faq-help">
+              <span className="faq-help-icon">
+                <MessageCircle aria-hidden size={20} />
+              </span>
+              <div>
+                <strong>Still have a question?</strong>
+                <p>Our admissions team is happy to help, in person or by phone.</p>
+                <Action href="/contact" className="link">
+                  Talk to admissions <ArrowRight size={16} />
+                </Action>
+              </div>
+            </div>
           </div>
           <Disclosures items={items(questions.body)} />
         </section>
       )}
       <More sections={more} />
-      <div id="contact">
-        <Visit />
-      </div>
+      <PageExtras slug="home" shows={["courses"]} />
     </>
   );
 }

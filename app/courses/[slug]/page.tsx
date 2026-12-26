@@ -1,5 +1,15 @@
 import { notFound } from "next/navigation";
-import { Clock3, MessageCircle, Columns2 } from "lucide-react";
+import { Suspense } from "react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Clock3,
+  Columns2,
+  FileSignature,
+  MessageCircle,
+  Sparkles,
+  Wallet,
+} from "lucide-react";
 import {
   abroad,
   apply,
@@ -11,6 +21,8 @@ import {
 } from "@/lib/courses";
 import { getPhrases } from "@/lib/activities";
 import { getCourse, getSite } from "@/lib/content";
+import { getCmsPost, getForm } from "@/lib/blocks";
+import { TermLinks } from "@/components/blocks";
 import { items, lead, photo, withoutPhotos } from "@/lib/rich";
 import { Rich } from "@/components/rich";
 import {
@@ -25,6 +37,8 @@ import {
 import { CoursePhoto } from "@/components/motion";
 import { Photo } from "@/components/photo";
 import { Phrases } from "@/components/phrases";
+import { CmsForm } from "@/components/cms-form";
+import { Share } from "@/components/share";
 import { absolute, meta, origin } from "@/lib/meta";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateStaticParams() {
@@ -48,14 +62,22 @@ export async function generateMetadata({ params }: Props) {
 }
 export default async function Course({ params }: Props) {
   const { slug } = await params;
-  const [site, phrases, c] = await Promise.all([
+  const [site, phrases, c, cms, form] = await Promise.all([
     getSite(),
     getPhrases(),
     getCourse(slug),
+    getCmsPost(slug),
+    getForm("course-application"),
   ]);
   const { ask, branch, year } = site;
   if (!c) notFound();
-  const related = site.related(c);
+  // Three suggestions: the course's own picks first, then the rest in order.
+  const related = [
+    ...new Set([
+      ...site.related(c),
+      ...site.courses.filter((o) => o.slug !== c.slug),
+    ]),
+  ].slice(0, 3);
   const [other] = related;
   const inPairs = c.group === abroad;
   const triple = slug === "caregiving-level-iv";
@@ -92,53 +114,94 @@ export default async function Course({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structured) }}
       />
-      <div className="paper">
+      <section className="course-hero">
         <div className="wrap">
           <Breadcrumb title={c.short} href="/courses" parent="Courses" />
-          <div className="detail-lead" data-intro id="overview">
-            <div>
+          <div className="course-hero-grid" data-intro id="overview">
+            <div className="course-hero-copy">
               <Label>{c.group}</Label>
               <h1>{c.title}</h1>
               <p className="lede">{c.intro}</p>
+              <ul className="about-facts">
+                {c.hours > 0 && (
+                  <li>
+                    <Clock3 size={16} aria-hidden />
+                    {time(c)}
+                  </li>
+                )}
+                <li>
+                  <Wallet size={16} aria-hidden />
+                  {price(c)}
+                </li>
+                <li>
+                  <BadgeCheck size={16} aria-hidden />
+                  Classes in Butwal
+                </li>
+              </ul>
+              <div className="course-hero-actions">
+                <a href="#apply" className="btn">
+                  Apply now
+                  <span className="btn-go">
+                    <ArrowRight size={16} />
+                  </span>
+                </a>
+                <Action href={ask(c)} className="course-ask">
+                  <MessageCircle size={17} />
+                  Ask on WhatsApp
+                </Action>
+                <Share title={c.title} text={c.intro} heading="Share this course" />
+              </div>
+              <TermLinks categories={[]} tags={cms?.tagTerms || []} />
             </div>
-            <CoursePhoto slug={c.slug}>
-              <Photo src={c.image} alt={c.alt} priority className="corner" />
-            </CoursePhoto>
+            <div className="course-hero-photo">
+              <CoursePhoto slug={c.slug}>
+                <Photo src={c.image} alt={c.alt} priority />
+              </CoursePhoto>
+              <div className="course-hero-badge">
+                <span>
+                  <Wallet size={18} aria-hidden />
+                </span>
+                <small>{year} published fee</small>
+                <strong>{price(c)}</strong>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
       <div className="wrap detail-layout">
-        <aside className="summary-box">
-          <div className="brief-stats">
-            <div>
-              <p>{year} published fee</p>
-              <strong>{price(c)}</strong>
-            </div>
-            <div>
-              <p>Training time</p>
-              <b>
-                <Clock3 size={18} />
-                {time(c)}
-              </b>
-            </div>
+        <aside className="summary-box course-summary">
+          <div className="course-summary-fee">
+            <small>{year} published fee</small>
+            <strong>{price(c)}</strong>
+            {c.hours > 0 && (
+              <span>
+                <Clock3 size={16} aria-hidden />
+                {time(c)} of training
+              </span>
+            )}
           </div>
-          <Action href={ask(c)} className="btn">
-            <MessageCircle size={18} />
+          <a href="#apply" className="btn">
+            <FileSignature size={18} />
+            Apply for this course
+          </a>
+          <Action href={ask(c)} className="course-ask">
+            <MessageCircle size={17} />
             Ask about this course
-          </Action>
-          <Action href={apply(c)} className="btn outline">
-            Apply in Butwal
           </Action>
           {other && (
             <Action href={comparison([c, other])} className="link">
-              <Columns2 size={18} />
+              <Columns2 size={17} />
               Compare with {other.short}
             </Action>
           )}
+          <div className="course-summary-share">
+            <span>Know someone who’d like this?</span>
+            <Share title={c.title} text={c.intro} heading="Share this course" />
+          </div>
         </aside>
-        <article className="reading">
+        <article className="reading course-reading">
           <nav className="jump" aria-label="Course sections">
-            {["Overview", "Skills", "Training", "Fees", "FAQs"].map((s) => (
+            {["Overview", "Skills", "Training", "Fees", "FAQs", "Apply"].map((s) => (
               <a key={s} href={"#" + s.toLowerCase()}>
                 {s}
               </a>
@@ -217,22 +280,62 @@ export default async function Course({ params }: Props) {
             <h2>Course questions</h2>
             <Disclosures items={c.faqs} />
           </section>
+          <section id="apply" className="course-apply">
+            <div className="course-apply-head">
+              <span className="course-apply-icon">
+                <FileSignature size={22} aria-hidden />
+              </span>
+              <div>
+                <h2>Apply for this course</h2>
+                <p>
+                  Send your details and admissions will contact you to confirm
+                  your place, batch and fee.
+                </p>
+              </div>
+            </div>
+            {form ? (
+              <Suspense>
+                <CmsForm form={form} defaults={{ course: c.slug }} />
+              </Suspense>
+            ) : (
+              <Action href={apply(c)} className="btn">
+                Apply in Butwal
+              </Action>
+            )}
+          </section>
         </article>
       </div>
-      {other && (
-        <section className="sky">
-          <div className="wrap section">
-            <div className="section-head">
-              <h2>Related courses</h2>
-              <Action href={comparison([c, other])}>
+      {related.length > 0 && (
+        <section className="wrap related-courses">
+          <div className="section-head">
+            <div>
+              <Label>Keep exploring</Label>
+              <h2>You might also like</h2>
+            </div>
+            {other && (
+              <Action href={comparison([c, other])} className="link compare-all">
+                <Columns2 size={18} />
                 Compare with {other.short}
               </Action>
-            </div>
-            <div className="related">
-              {related.map((r) => (
-                <CourseCard key={r.slug} course={r} />
-              ))}
-            </div>
+            )}
+          </div>
+          <div className="cards">
+            {related.map((r) => (
+              <CourseCard key={r.slug} course={r} />
+            ))}
+            <aside className="finder-cta">
+              <span className="finder-cta-icon">
+                <Sparkles size={22} aria-hidden />
+              </span>
+              <h3>Not sure which fits?</h3>
+              <p>Answer four quick questions and we’ll suggest a course for you.</p>
+              <Action href="/#match" className="btn">
+                Find my course
+                <span className="btn-go">
+                  <ArrowRight size={16} />
+                </span>
+              </Action>
+            </aside>
           </div>
         </section>
       )}

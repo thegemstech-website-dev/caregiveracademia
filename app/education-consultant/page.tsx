@@ -1,14 +1,18 @@
 import Advisory from "@/components/advisory";
+import { PageExtras } from "@/components/extras";
 import { pageMeta } from "@/lib/meta";
 export const generateMetadata = () =>
   pageMeta("education-consultant", "/images/advice-760.webp");
 export default function Page() {
   return (
-    <Advisory
-      slug="education-consultant"
-      labels={["Education counselling", "Before a referral"]}
-      button="Ask about further study"
-      enquiry="Hello Caregiver Academia Butwal, could you tell me about education counselling and any separate fees for further study advice?"
-    />
+    <>
+      <Advisory
+        slug="education-consultant"
+        labels={["Education counselling", "Before a referral"]}
+        button="Ask about further study"
+        enquiry="Hello National Aged Care and Research Consultant, could you tell me about education counselling and any separate fees for further study advice?"
+      />
+      <PageExtras slug="education-consultant" />
+    </>
   );
 }

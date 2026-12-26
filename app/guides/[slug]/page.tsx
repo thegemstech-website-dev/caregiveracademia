@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Breadcrumb, Enquire } from "@/components/ui";
+import { Breadcrumb } from "@/components/ui";
 import { Rich } from "@/components/rich";
 import { getGuides } from "@/lib/content";
 import { meta } from "@/lib/meta";
@@ -60,7 +60,6 @@ export default async function Page(props: Props) {
           ))}
         </article>
       </div>
-      <Enquire title="Discuss your shortlist" />
     </>
   );
 }

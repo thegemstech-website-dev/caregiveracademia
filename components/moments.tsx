@@ -53,9 +53,9 @@ export function Moments({
               aria-pressed={i === index}
               onClick={() => go(i)}
             >
-              {picks[i] === item.best && (
-                <Check className="tick" size={17} aria-hidden />
-              )}
+              <span className="tab-num" aria-hidden>
+                {picks[i] === item.best ? <Check size={13} /> : i + 1}
+              </span>
               {item.name}
               {picks[i] === item.best && (
                 <span className="sr-only"> (answered)</span>
@@ -64,12 +64,17 @@ export function Moments({
           ))}
         </div>
         <div className="moment" key={m.name}>
-          <Photo
-            src={m.image?.src || ""}
-            alt={m.image?.alt || ""}
-            className="corner"
-          />
-          <div>
+          <div className="moment-photo">
+            <Photo
+              src={m.image?.src || ""}
+              alt={m.image?.alt || ""}
+              className="corner"
+            />
+            <span className="moment-count">
+              Moment {index + 1} of {moments.length}
+            </span>
+          </div>
+          <div className="moment-panel">
             <h3 ref={heading} tabIndex={-1}>
               {m.scene} <span>{m.ask}</span>
             </h3>
@@ -83,7 +88,10 @@ export function Moments({
                     set((prev) => prev.map((p, n) => (n === index ? i : p)))
                   }
                 >
-                  {o.text}
+                  <span className="choice-key" aria-hidden>
+                    {String.fromCharCode(65 + i)}
+                  </span>
+                  <span className="choice-text">{o.text}</span>
                   {pick === i && right && (
                     <Check className="tick" size={22} aria-hidden />
                   )}
