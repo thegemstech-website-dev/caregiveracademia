@@ -373,7 +373,7 @@ class Builder {
 }
 
 /** CMS pages that only feed shared details to the site and are never shown. */
-export const dataPages = new Set(["home", "first-phrases", "care-moments"]);
+export const dataPages = new Set(["home", "site-details", "first-phrases", "care-moments"]);
 
 export type CmsPage = {
   id: number;
