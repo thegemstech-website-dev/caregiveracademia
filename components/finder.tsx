@@ -6,9 +6,9 @@ import {
   MessagesSquare,
   Columns2,
   ArrowRight,
-  Sparkles,
 } from "lucide-react";
-import { Action, CourseCard } from "./ui";
+import { Action } from "./ui";
+import { CourseCards } from "./course-cards";
 import { useSite } from "./site";
 import { abroad } from "@/lib/courses";
 import { inWords } from "@/lib/site";
@@ -17,7 +17,7 @@ export function Finder({ title, note }: { title: string; note: string }) {
   const [destination, set] = useState(false);
   const shown = courses.filter((c) => (c.group === abroad) === destination);
   return (
-    <section className="wrap finder" id="courses">
+    <section className="wrap finder directory" id="courses">
       <div className="finder-head">
         <h2>{title}</h2>
         <Action href="/courses" className="link compare-all">
@@ -44,31 +44,8 @@ export function Finder({ title, note }: { title: string; note: string }) {
           Help me choose
         </Action>
       </div>
-      <div
-        className="cards swap-in"
-        aria-live="polite"
-        key={String(destination)}
-      >
-        {shown.map((c) => (
-          <CourseCard key={c.slug} course={c} />
-        ))}
-        <aside className="finder-cta">
-          <span className="finder-cta-icon">
-            <Sparkles size={22} aria-hidden />
-          </span>
-          <h3>Not sure which fits?</h3>
-          <p>Answer four quick questions and we’ll suggest a course for you.</p>
-          <Action href="/#match" className="btn">
-            Find my course
-            <span className="btn-go">
-              <ArrowRight size={16} />
-            </span>
-          </Action>
-          <Action href="/courses" className="link">
-            <Columns2 size={16} />
-            Compare all {inWords(courses.length)}
-          </Action>
-        </aside>
+      <div className="swap-in" aria-live="polite" key={String(destination)}>
+        <CourseCards courses={shown} />
       </div>
       <div className="fine flex gap-3 flex-wrap items-center mt-5">
         {note}{" "}

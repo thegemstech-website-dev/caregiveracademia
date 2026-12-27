@@ -26,9 +26,34 @@ export function isTextSection(section: Raw | undefined) {
   );
 }
 
+/** Text with any HTML tags removed, for comparing and short titles. */
+const plain = (html: string) =>
+  html.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+
+/**
+ * A section's heading when it has no Heading widget, so one missing heading
+ * can never shift the page's sections: its first one-line text widget, or
+ * else its CMS name without the "Page · " prefix.
+ */
+function fallbackTitle(section: Raw, all: Raw[]) {
+  if (all.some((w) => str(w.type).toUpperCase() === "HEADING")) return null;
+  const first = all.find((w) => plain(str((w.data as Raw | undefined)?.content)));
+  const text = first ? plain(str((first.data as Raw | undefined)?.content)) : "";
+  const oneLine = text && text.length <= 90 && !/<(h[1-6]|ul|ol|img|table)\b/i.test(
+    str((first?.data as Raw | undefined)?.content),
+  );
+  if (first && oneLine) return { title: text, skip: first };
+  const name = str(section.name).split("·").pop()?.trim() || "";
+  return name ? { title: name, skip: null } : null;
+}
+
 /** A text section as HTML: a heading becomes an h2, text becomes paragraphs. */
 export function sectionHtml(section: Raw) {
-  return widgets(section)
+  const all = widgets(section);
+  const fallback = fallbackTitle(section, all);
+  const head = fallback ? "<h2>" + esc(fallback.title) + "</h2>\n" : "";
+  return head + all
+    .filter((w) => w !== fallback?.skip)
     .map((w) => {
       const content = str((w.data as Raw | undefined)?.content).trim();
       if (!content) return "";
@@ -38,6 +63,8 @@ export function sectionHtml(section: Raw) {
         case "RICHTEXT":
           return content;
         default:
+          // The CMS editor may save formatted text as HTML here too.
+          if (/^<[a-z][\s\S]*>$/i.test(content)) return content;
           return content
             .split(/\n\s*\n/)
             .map((p) => "<p>" + esc(p.trim()) + "</p>")
