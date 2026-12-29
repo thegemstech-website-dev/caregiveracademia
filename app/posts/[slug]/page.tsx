@@ -8,6 +8,7 @@ import { ShareBar } from "@/components/share";
 import { words } from "@/lib/rich";
 import { designedCategories, getCmsPost, getInventory } from "@/lib/blocks";
 import { meta } from "@/lib/meta";
+import { getService } from "@/lib/services";
 
 /** Posts whose category has no designed page of its own. */
 type Props = { params: Promise<{ slug: string }> };
@@ -19,6 +20,8 @@ export async function generateStaticParams() {
     .map(({ slug }) => ({ slug }));
 }
 async function load(slug: string) {
+  // Care services are CMS posts too, with their own page and booking button.
+  if (await getService(slug)) permanentRedirect("/services/" + slug + "/");
   const post = await getCmsPost(slug);
   if (!post) notFound();
   // Courses and guides keep one address: their own designed page.

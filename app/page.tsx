@@ -24,21 +24,24 @@ import {
   Label,
   Action,
   SweepTitle,
-  Trainer,
   Sequence,
   FeeTable,
   Disclosures,
 } from "@/components/ui";
 import { PageExtras } from "@/components/extras";
+import { Caregivers, HomeServices, Pillars } from "@/components/home-focus";
+import { getServices } from "@/lib/services";
 export const generateMetadata = () => pageMeta("home");
 /** Sections in order: course finder, a practical class, fees, questions. */
 export default async function Home() {
-  const [page, { courses }, moments, phrases] = await Promise.all([
+  const [page, { courses }, moments, phrases, areas] = await Promise.all([
     need("home"),
     getSite(),
     getMoments(),
     getPhrases(),
+    getServices().catch(() => []),
   ]);
+  const serviceCount = areas.reduce((n, a) => n + a.services.length, 0);
   const [finder, practice, costs, questions, ...more] = page.sections;
   const image = photo(page.lead);
   const practical = practice && photo(practice.body);
@@ -120,10 +123,10 @@ export default async function Home() {
           </Depth>
         </div>
       </section>
+      <Pillars courses={courses.length} services={serviceCount} />
+      <HomeServices areas={areas} />
+      <Caregivers booking={serviceCount > 0} />
       <Matcher />
-      <div className="home-trainer" id="about">
-        <Trainer />
-      </div>
       {finder && <Finder title={finder.title} note={words(finder.body)} />}
       {practice && (
         <section className="sky home-practice">

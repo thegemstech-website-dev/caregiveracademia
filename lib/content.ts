@@ -15,6 +15,7 @@ import {
 } from "./cms";
 import { brief, readCourse, type CourseSource } from "./courses";
 import { showDrafts } from "./flags";
+import { getServices } from "./services";
 import { parse } from "./parse";
 import {
   blockSectionIds,
@@ -331,12 +332,13 @@ function fallbackFooter(resources: { label: string; url: string }[]): CmsFooterS
 }
 
 const readSite = cache(async (): Promise<SiteData> => {
-  const [details, courses, team, guides, menus] = await Promise.all([
+  const [details, courses, team, guides, menus, areas] = await Promise.all([
     readDetails(),
     readCourses(),
     readPosts("team"),
     readPosts("guides"),
     readMenus(),
+    getServices().catch(() => []),
   ]);
   // The guides page has nothing to show until a guide is published.
   const live = (l: Link) =>
@@ -348,9 +350,25 @@ const readSite = cache(async (): Promise<SiteData> => {
       links.push(
         ...courses.map((c) => ({ name: c.title, path: "/courses/" + c.slug })),
       );
+    if (own.path.replace(/\/$/, "") === "/services")
+      links.push(...areas.map((a) => ({ name: a.name, path: "/services/#" + a.slug })));
     const path = live(own) ? own.path : links[0]?.path || "/";
     return { name: own.name, path, ...(links.length && { links }) };
   });
+  // Services sit beside Courses in the menu once the CMS has any. An admin
+  // can place "Services" in the header menu to choose its position instead.
+  const listed = nav.some((n) => n.path.replace(/\/$/, "") === "/services");
+  if (areas.length && !listed) {
+    const at = nav.findIndex((n) => n.path.replace(/\/$/, "") === "/courses");
+    nav.splice(at < 0 ? 1 : at, 0, {
+      name: "Services",
+      path: "/services/",
+      links: [
+        { name: "All care services", path: "/services/" },
+        ...areas.map((a) => ({ name: a.name, path: "/services/#" + a.slug })),
+      ],
+    });
+  }
   return {
     ...details,
     courses: courses.map(brief),

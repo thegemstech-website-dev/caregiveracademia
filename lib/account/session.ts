@@ -1,0 +1,67 @@
+import "server-only";
+import { cache } from "react";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { api, ApiError } from "./api";
+import type { Booking, Customer } from "./types";
+
+/**
+ * The customer's CMS token lives only in this cookie. It is httpOnly, so no
+ * script in the browser can read it, and every request checks it with the
+ * CMS again: the CMS decides who the customer is, never the browser.
+ */
+export const sessionCookie = "customer_session";
+const week = 60 * 60 * 24 * 7;
+
+export async function startSession(token: string) {
+  (await cookies()).set(sessionCookie, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: week,
+  });
+}
+export async function endSession() {
+  (await cookies()).delete(sessionCookie);
+}
+const token = async () => (await cookies()).get(sessionCookie)?.value;
+
+/** The signed-in customer, or null. Checked with the CMS once per request. */
+export const currentCustomer = cache(async (): Promise<Customer | null> => {
+  const t = await token();
+  if (!t) return null;
+  try {
+    return await api<Customer>("/customers/me", { token: t });
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 401 || error.status === 403)) return null;
+    throw error;
+  }
+});
+
+/** The signed-in customer and token; anyone else goes to the sign-in page. */
+export async function requireCustomer(next = "/account/") {
+  const [customer, t] = await Promise.all([currentCustomer(), token()]);
+  if (!customer || !t) redirect("/account/login/?next=" + encodeURIComponent(next));
+  return { customer, token: t };
+}
+
+/** Only this customer's bookings: the CMS filters by the token's owner. */
+export async function myBookings() {
+  const { token: t } = await requireCustomer("/account/bookings/");
+  return api<Booking[]>("/customers/me/bookings", { token: t });
+}
+/** One of this customer's bookings, or null if it is missing or someone else's. */
+export async function myBooking(number: string) {
+  const { token: t } = await requireCustomer("/account/bookings/");
+  if (!/^[\w-]{1,40}$/.test(number)) return null;
+  try {
+    return await api<Booking>("/customers/me/bookings/" + encodeURIComponent(number), { token: t });
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 404 || error.status === 403)) return null;
+    throw error;
+  }
+}
+
+/** Published services by category, from the CMS. Empty if none are set up yet. */
+export { getServices, getService } from "../services";

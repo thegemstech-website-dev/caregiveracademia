@@ -1,0 +1,87 @@
+/**
+ * Customer accounts and bookings: shared names and shapes. Plain data, so both
+ * server and browser code can use them. The API contract is in the README,
+ * under "Customer accounts and bookings".
+ */
+export const scheduleTypes = [
+  { value: "HOURLY", label: "Hourly", hint: "A few hours of help at a time" },
+  { value: "DAYTIME", label: "Daytime", hint: "Care during the day" },
+  { value: "NIGHT_TIME", label: "Night-time", hint: "Care through the night" },
+  { value: "TWENTY_FOUR_HOUR", label: "24-Hour", hint: "Round-the-clock care in shifts" },
+  { value: "LIVE_IN", label: "Live-in", hint: "A caregiver who stays at home" },
+  { value: "SHORT_TERM", label: "Short-term", hint: "Days or a few weeks" },
+  { value: "LONG_TERM", label: "Long-term", hint: "Ongoing care over months" },
+  { value: "RESPITE", label: "Respite", hint: "A break for the family carer" },
+] as const;
+export type ScheduleType = (typeof scheduleTypes)[number]["value"];
+
+export const durationUnits = [
+  { value: "HOURS", label: "Hours" },
+  { value: "DAYS", label: "Days" },
+  { value: "WEEKS", label: "Weeks" },
+  { value: "MONTHS", label: "Months" },
+] as const;
+export type DurationUnit = (typeof durationUnits)[number]["value"];
+
+export const statuses = {
+  PENDING: { label: "Pending", tone: "wait" },
+  CONFIRMED: { label: "Confirmed", tone: "ok" },
+  ASSIGNED: { label: "Assigned", tone: "ok" },
+  IN_PROGRESS: { label: "In progress", tone: "go" },
+  COMPLETED: { label: "Completed", tone: "done" },
+  CANCELLED: { label: "Cancelled", tone: "off" },
+  REJECTED: { label: "Rejected", tone: "off" },
+} as const;
+export type BookingStatus = keyof typeof statuses;
+export const statusLabel = (s: string) => statuses[s as BookingStatus]?.label || s;
+export const statusTone = (s: string) => statuses[s as BookingStatus]?.tone || "wait";
+export const scheduleLabel = (s: string) => scheduleTypes.find((t) => t.value === s)?.label || s;
+export const unitLabel = (u: string) => durationUnits.find((t) => t.value === u)?.label || u;
+
+export type Service = {
+  id: number;
+  slug: string;
+  name: string;
+  nameNe: string | null;
+  description: string;
+  image: string;
+  /** Null means "Price on request". */
+  price: number | null;
+  qualification: string;
+  clinical: boolean;
+  order: number;
+};
+export type ServiceCategory = {
+  id: number;
+  slug: string;
+  name: string;
+  nameNe: string | null;
+  order: number;
+  services: Service[];
+};
+export const priceText = (price: number | null | undefined) =>
+  price == null ? "Price on request" : "NPR " + price.toLocaleString("en-IN");
+
+export type Customer = {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  address: string;
+};
+export type Booking = {
+  number: string;
+  service: { slug: string; name: string };
+  price: number | null;
+  scheduleType: string;
+  startDate: string;
+  duration: number;
+  durationUnit: string;
+  patient: { name: string; age: string; gender: string; condition: string };
+  address: { line: string; city: string; district: string; phone: string };
+  notes: string;
+  status: string;
+  history: { status: string; at: string; by?: string }[];
+  staffName: string | null;
+  createdAt: string;
+};

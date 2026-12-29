@@ -176,3 +176,35 @@ The build, type check, lint and static export checks passed. Reviewed the 20 rou
 - Home and courses. Switched programme groups, selected two diplomas, compared them, followed a detail link and confirmed the programme carried through to the application summary. Verified the exact portal target. Checked both sorts, empty results, one selection, disabled fourth selection, clear and reset actions, a direct comparison URL and swapping a third option on mobile. Retested filter, sort and selections after dismissing with Escape and reloading.
 - Enquiries. Checked the Kaigo fee link, selected the same course and topic in counselling, edited and copied text, and confirmed the support telephone target. Confirmed the official admission and certificate addresses responded. The CRM workflow beyond the links was not exercised.
 - Navigation. Inspected desktop and mobile menus, the direct FAQ anchor, search with one and zero results, disclosure controls and fee redirect. Verified the static custom 404 file. The final host controls routing for unknown paths.
+
+## Customer accounts, services and bookings
+
+Pages: `/services/`, `/services/<slug>/`, `/account/login/`, `/account/register/`, and the signed-in area `/account/` (My Profile, My Bookings, Book a Service, Change Password, Logout). These need the normal server build (`npm run build && npm start`); the static export cannot run them.
+
+The site expects these routes on the CMS website API (or on `ACCOUNT_API_URL` if set). All responses are `{ data }` or `{ error }`.
+
+| Method and path | Who | Notes |
+| --- | --- | --- |
+| `GET /services` | public | `{ categories: [{ slug, name, nameNe, order, services: [{ slug, name, nameNe, description, image, price, qualification, clinical, status, order }] }] }`; `price: null` shows "Price on request" |
+| `POST /customers/register` | public | `{ name, email, phone, password }`; role is always Customer, any role sent is ignored |
+| `POST /customers/login` | public | returns `{ token, customer }` |
+| `GET`, `PUT /customers/me` | customer | own profile |
+| `POST /customers/me/password` | customer | `{ currentPassword, newPassword }` |
+| `GET /customers/me/bookings` | customer | only the signed-in customer's bookings |
+| `GET /customers/me/bookings/:number` | customer | 404 when missing or another customer's |
+| `POST /customers/me/bookings` | customer | `{ service, scheduleType, startDate, duration, durationUnit, patient, address, notes }`; server saves service name and price |
+| `POST /customers/me/bookings/:number/cancel` | customer | 409 unless Pending |
+
+Every other route must return 403 for a customer token. Bookings shown to customers never include internal notes.
+
+The token lives only in an httpOnly cookie; the browser never sees it or sends a customer ID.
+
+For local work without the CMS: run `node scripts/mock-account-api.mjs` (port 4010, in-memory) and set `ACCOUNT_API_URL=http://localhost:4010` in `.env.local`. Seed data for the services is in `scripts/data/services.json`.
+
+### Staff area: all bookings
+
+`/admin/` (redirects to `/admin/bookings/`). Sign in with a Gems CMS account that manages this website; the site checks it with the CMS `/auth/me` on every request. Staff can search and filter all bookings, open one, change its status (kept in history), assign a caregiver, add internal notes (never shown to customers), and share the booking, caregiver name and CV link with the family on WhatsApp.
+
+Caregivers to assign come from two places: staff from `GET /admin/staff` (with `licenceVerified`) and everyone who sent a CV through the CMS form "Job placement application". Clinical services only list staff with a verified licence, and the API refuses anyone else.
+
+The account API must also provide these routes for a CMS user token (403 for anyone else, customers included): `GET /admin/staff`, `GET /admin/bookings?q=&status=`, `GET /admin/bookings/:number`, `POST /admin/bookings/:number/status { status }`, `POST /admin/bookings/:number/assign { caregiver: { staffId, name, phone, cvUrl } }`, `POST /admin/bookings/:number/notes { note }`.

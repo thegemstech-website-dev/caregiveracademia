@@ -1,0 +1,794 @@
+{
+  "note": "Seed data for the CMS service seeder and the local mock API. Match on slug when seeding so running it twice updates instead of duplicating. Prices and Nepali names are left empty on purpose.",
+  "categories": [
+    {
+      "slug": "elderly-and-senior-care",
+      "name": "Elderly & Senior Care",
+      "nameNe": "",
+      "order": 1,
+      "clinical": false,
+      "services": [
+        {
+          "slug": "general-elderly-care",
+          "name": "General Elderly Care",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 1
+        },
+        {
+          "slug": "assisted-living-support",
+          "name": "Assisted Living Support",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 2
+        },
+        {
+          "slug": "dementia-care",
+          "name": "Dementia Care",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 3
+        },
+        {
+          "slug": "alzheimers-care",
+          "name": "Alzheimer's Care",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 4
+        },
+        {
+          "slug": "parkinsons-care",
+          "name": "Parkinson's Care",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 5
+        },
+        {
+          "slug": "companionship-for-seniors",
+          "name": "Companionship for Seniors",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 6
+        },
+        {
+          "slug": "age-related-mobility-support",
+          "name": "Age-related Mobility Support",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 7
+        }
+      ]
+    },
+    {
+      "slug": "home-nursing-and-clinical-care",
+      "name": "Home Nursing & Clinical Care",
+      "nameNe": "",
+      "order": 2,
+      "clinical": true,
+      "services": [
+        {
+          "slug": "skilled-nursing-care",
+          "name": "Skilled Nursing Care",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": true,
+          "status": "PUBLISHED",
+          "order": 1
+        },
+        {
+          "slug": "medication-management",
+          "name": "Medication Management",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": true,
+          "status": "PUBLISHED",
+          "order": 2
+        },
+        {
+          "slug": "wound-and-dressing-care",
+          "name": "Wound & Dressing Care",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": true,
+          "status": "PUBLISHED",
+          "order": 3
+        },
+        {
+          "slug": "catheter-care",
+          "name": "Catheter Care",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": true,
+          "status": "PUBLISHED",
+          "order": 4
+        },
+        {
+          "slug": "vital-signs-monitoring",
+          "name": "Vital Signs Monitoring",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": true,
+          "status": "PUBLISHED",
+          "order": 5
+        },
+        {
+          "slug": "injection-and-clinical-procedures",
+          "name": "Injection & Clinical Procedures",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": true,
+          "status": "PUBLISHED",
+          "order": 6
+        },
+        {
+          "slug": "post-operative-nursing",
+          "name": "Post-operative Nursing",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": true,
+          "status": "PUBLISHED",
+          "order": 7
+        }
+      ]
+    },
+    {
+      "slug": "personal-and-daily-living-care",
+      "name": "Personal & Daily Living Care",
+      "nameNe": "",
+      "order": 3,
+      "clinical": false,
+      "services": [
+        {
+          "slug": "bathing-and-personal-hygiene",
+          "name": "Bathing & Personal Hygiene",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 1
+        },
+        {
+          "slug": "dressing-and-grooming",
+          "name": "Dressing & Grooming",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 2
+        },
+        {
+          "slug": "feeding-assistance",
+          "name": "Feeding Assistance",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 3
+        },
+        {
+          "slug": "toileting-assistance",
+          "name": "Toileting Assistance",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 4
+        },
+        {
+          "slug": "mobility-and-transfer-assistance",
+          "name": "Mobility & Transfer Assistance",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 5
+        },
+        {
+          "slug": "daily-activity-support",
+          "name": "Daily Activity Support",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 6
+        },
+        {
+          "slug": "bedridden-patient-care",
+          "name": "Bedridden Patient Care",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 7
+        }
+      ]
+    },
+    {
+      "slug": "disability-and-special-needs-care",
+      "name": "Disability & Special Needs Care",
+      "nameNe": "",
+      "order": 4,
+      "clinical": false,
+      "services": [
+        {
+          "slug": "physical-disability-support",
+          "name": "Physical Disability Support",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 1
+        },
+        {
+          "slug": "intellectual-disability-care",
+          "name": "Intellectual Disability Care",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 2
+        },
+        {
+          "slug": "autism-support",
+          "name": "Autism Support",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 3
+        },
+        {
+          "slug": "developmental-disability-care",
+          "name": "Developmental Disability Care",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 4
+        },
+        {
+          "slug": "behavioral-support",
+          "name": "Behavioral Support",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 5
+        },
+        {
+          "slug": "sensory-impairment-support",
+          "name": "Sensory Impairment Support",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 6
+        },
+        {
+          "slug": "individualized-care-assistance",
+          "name": "Individualized Care Assistance",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 7
+        }
+      ]
+    },
+    {
+      "slug": "rehabilitation-and-recovery-care",
+      "name": "Rehabilitation & Recovery Care",
+      "nameNe": "",
+      "order": 5,
+      "clinical": false,
+      "services": [
+        {
+          "slug": "stroke-recovery-support",
+          "name": "Stroke Recovery Support",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 1
+        },
+        {
+          "slug": "post-hospitalization-care",
+          "name": "Post-hospitalization Care",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 2
+        },
+        {
+          "slug": "post-surgical-recovery",
+          "name": "Post-surgical Recovery",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 3
+        },
+        {
+          "slug": "physiotherapy-support",
+          "name": "Physiotherapy Support",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 4
+        },
+        {
+          "slug": "mobility-rehabilitation",
+          "name": "Mobility Rehabilitation",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 5
+        },
+        {
+          "slug": "neurological-rehabilitation",
+          "name": "Neurological Rehabilitation",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 6
+        },
+        {
+          "slug": "long-term-recovery-assistance",
+          "name": "Long-term Recovery Assistance",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 7
+        }
+      ]
+    },
+    {
+      "slug": "mother-newborn-and-child-care",
+      "name": "Mother, Newborn & Child Care",
+      "nameNe": "",
+      "order": 6,
+      "clinical": false,
+      "services": [
+        {
+          "slug": "postnatal-mother-care",
+          "name": "Postnatal Mother Care",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 1
+        },
+        {
+          "slug": "newborn-care",
+          "name": "Newborn Care",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 2
+        },
+        {
+          "slug": "infant-care",
+          "name": "Infant Care",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 3
+        },
+        {
+          "slug": "childcare-assistance",
+          "name": "Childcare Assistance",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 4
+        },
+        {
+          "slug": "special-needs-child-care",
+          "name": "Special Needs Child Care",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 5
+        },
+        {
+          "slug": "breastfeeding-support",
+          "name": "Breastfeeding Support",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 6
+        }
+      ]
+    },
+    {
+      "slug": "palliative-and-chronic-care",
+      "name": "Palliative & Chronic Care",
+      "nameNe": "",
+      "order": 7,
+      "clinical": false,
+      "services": [
+        {
+          "slug": "palliative-care",
+          "name": "Palliative Care",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 1
+        },
+        {
+          "slug": "end-of-life-support",
+          "name": "End-of-Life Support",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 2
+        },
+        {
+          "slug": "cancer-care-support",
+          "name": "Cancer Care Support",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 3
+        },
+        {
+          "slug": "chronic-disease-assistance",
+          "name": "Chronic Disease Assistance",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 4
+        },
+        {
+          "slug": "pain-management-support",
+          "name": "Pain Management Support",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": true,
+          "status": "PUBLISHED",
+          "order": 5
+        },
+        {
+          "slug": "comfort-and-dignity-care",
+          "name": "Comfort & Dignity Care",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 6
+        }
+      ]
+    },
+    {
+      "slug": "companion-and-emotional-support",
+      "name": "Companion & Emotional Support",
+      "nameNe": "",
+      "order": 8,
+      "clinical": false,
+      "services": [
+        {
+          "slug": "social-companionship",
+          "name": "Social Companionship",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 1
+        },
+        {
+          "slug": "emotional-support",
+          "name": "Emotional Support",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 2
+        },
+        {
+          "slug": "mental-well-being-support",
+          "name": "Mental Well-being Support",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 3
+        },
+        {
+          "slug": "recreational-activities",
+          "name": "Recreational Activities",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 4
+        },
+        {
+          "slug": "hospital-visit-companionship",
+          "name": "Hospital Visit Companionship",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 5
+        },
+        {
+          "slug": "doctor-appointment-assistance",
+          "name": "Doctor Appointment Assistance",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 6
+        }
+      ]
+    },
+    {
+      "slug": "hospital-and-transitional-care",
+      "name": "Hospital & Transitional Care",
+      "nameNe": "",
+      "order": 9,
+      "clinical": false,
+      "services": [
+        {
+          "slug": "hospital-attendant",
+          "name": "Hospital Attendant",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 1
+        },
+        {
+          "slug": "bedside-patient-assistance",
+          "name": "Bedside Patient Assistance",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 2
+        },
+        {
+          "slug": "hospital-to-home-transition",
+          "name": "Hospital-to-Home Transition",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 3
+        },
+        {
+          "slug": "discharge-care-planning",
+          "name": "Discharge Care Planning",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 4
+        },
+        {
+          "slug": "medical-appointment-assistance",
+          "name": "Medical Appointment Assistance",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 5
+        },
+        {
+          "slug": "follow-up-care-support",
+          "name": "Follow-up Care Support",
+          "nameNe": "",
+          "description": "",
+          "image": "",
+          "price": null,
+          "qualification": "",
+          "clinical": false,
+          "status": "PUBLISHED",
+          "order": 6
+        }
+      ]
+    }
+  ]
+}
