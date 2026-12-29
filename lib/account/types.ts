@@ -85,3 +85,26 @@ export type Booking = {
   staffName: string | null;
   createdAt: string;
 };
+
+/** A course application: the account applies, admissions accepts it, and the student enrols. */
+export type CourseApplication = {
+  id: number;
+  number: string;
+  course: { slug: string; name: string; hours: number | string | null };
+  batch: string | null;
+  preferredStart: string | null;
+  appliedAt: string;
+  enrolledAt: string | null;
+  status: StudentStatus;
+  certificate: string | null;
+};
+
+export const studentStatuses = {
+  APPLIED: { label: "Applied", tone: "wait", note: "Admissions will call you to confirm your place." },
+  ENROLLED: { label: "Enrolled", tone: "ok", note: "You have a place on this course." },
+  COMPLETED: { label: "Completed", tone: "done", note: "Well done. You finished this course." },
+  WITHDRAWN: { label: "Withdrawn", tone: "off", note: "This application is closed." },
+} as const;
+export type StudentStatus = keyof typeof studentStatuses;
+export const studentStatus = (s: string) =>
+  studentStatuses[s as StudentStatus] || { label: s, tone: "wait", note: "" };

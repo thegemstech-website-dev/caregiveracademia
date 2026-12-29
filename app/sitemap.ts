@@ -35,6 +35,7 @@ export default async function sitemap() {
     ...pages.filter((_, i) => found[i]).map((slug) => "/" + slug),
     ...courses.map(detail),
     "/guides",
+    "/verify-certificate",
     ...guides.map((g) => "/guides/" + g.slug),
     ...(serviceSlugs.size ? ["/services", ...[...serviceSlugs].map((s) => "/services/" + s)] : []),
     ...cms,

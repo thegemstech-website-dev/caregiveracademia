@@ -1,4 +1,5 @@
 "use client";
+import { HeaderProfile } from "@/components/account/header-profile";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -180,10 +181,7 @@ export function Header() {
       <div className="wrap head-row">
         <Brand />
         <Links close={close} />
-        <Action className="btn nav-cta" href="/contact#counselling">
-          <MessageCircle size={18} />
-          Free counselling
-        </Action>
+        <HeaderProfile />
         <button
           className="menu-trigger"
           aria-haspopup="dialog"
@@ -212,6 +210,7 @@ export function Header() {
               </button>
             </div>
             <div className="drawer-body">
+              <HeaderProfile mobile onNavigate={close} />
               <p className="drawer-label">Menu</p>
               <Links close={close} mobile />
             </div>

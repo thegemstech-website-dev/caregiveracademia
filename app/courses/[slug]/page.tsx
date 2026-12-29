@@ -1,5 +1,5 @@
+import { ApplyCta } from "@/components/account/apply-cta";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import {
   ArrowRight,
   BadgeCheck,
@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import {
   abroad,
-  apply,
   comparison,
   counselling,
   detail,
@@ -21,7 +20,7 @@ import {
 } from "@/lib/courses";
 import { getPhrases } from "@/lib/activities";
 import { getCourse, getSite } from "@/lib/content";
-import { getCmsPost, getForm } from "@/lib/blocks";
+import { getCmsPost } from "@/lib/blocks";
 import { TermLinks } from "@/components/blocks";
 import { items, lead, photo, withoutPhotos } from "@/lib/rich";
 import { Rich } from "@/components/rich";
@@ -37,7 +36,6 @@ import {
 import { CoursePhoto } from "@/components/motion";
 import { Photo } from "@/components/photo";
 import { Phrases } from "@/components/phrases";
-import { CmsForm } from "@/components/cms-form";
 import { Share } from "@/components/share";
 import { absolute, meta, origin } from "@/lib/meta";
 type Props = { params: Promise<{ slug: string }> };
@@ -62,12 +60,11 @@ export async function generateMetadata({ params }: Props) {
 }
 export default async function Course({ params }: Props) {
   const { slug } = await params;
-  const [site, phrases, c, cms, form] = await Promise.all([
+  const [site, phrases, c, cms] = await Promise.all([
     getSite(),
     getPhrases(),
     getCourse(slug),
     getCmsPost(slug),
-    getForm("course-application"),
   ]);
   const { ask, branch, year } = site;
   if (!c) notFound();
@@ -288,20 +285,12 @@ export default async function Course({ params }: Props) {
               <div>
                 <h2>Apply for this course</h2>
                 <p>
-                  Send your details and admissions will contact you to confirm
-                  your place, batch and fee.
+                  Sign in or create an account to apply. Admissions will then
+                  call you to confirm your place, batch and fee.
                 </p>
               </div>
             </div>
-            {form ? (
-              <Suspense>
-                <CmsForm form={form} defaults={{ course: c.slug }} />
-              </Suspense>
-            ) : (
-              <Action href={apply(c)} className="btn">
-                Apply in Butwal
-              </Action>
-            )}
+            <ApplyCta course={c.slug} />
           </section>
         </article>
       </div>

@@ -3,7 +3,13 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { api, ApiError } from "@/lib/account/api";
 import { endSession, requireCustomer, startSession } from "@/lib/account/session";
-import { durationUnits, scheduleTypes, type Booking, type Customer } from "@/lib/account/types";
+import {
+  durationUnits,
+  scheduleTypes,
+  type Booking,
+  type CourseApplication,
+  type Customer,
+} from "@/lib/account/types";
 
 /** What a form shows after a failed try: a message and the values to keep. */
 export type FormState = { error?: string; ok?: string; values?: Record<string, string> };
@@ -147,4 +153,39 @@ export async function cancelBooking(_: FormState, form: FormData): Promise<FormS
   }
   revalidatePath("/account/bookings/");
   return { ok: "Your booking is cancelled." };
+}
+
+/** Apply for a course. The CMS makes the signed-in account an applicant (a Student) for it. */
+export async function applyCourse(_: FormState, form: FormData): Promise<FormState> {
+  const v = keep(form, ["course", "preferredStart", "message"]);
+  const here = "/account/apply/" + (v.course ? "?course=" + encodeURIComponent(v.course) : "");
+  const { token } = await requireCustomer(here);
+  if (!/^[\w-]{1,160}$/.test(v.course)) return { error: "Choose a course.", values: v };
+  let application: CourseApplication;
+  try {
+    // Name, email and phone come from the account on the CMS side, never from this form.
+    application = await api<CourseApplication>("/customers/me/courses", {
+      method: "POST",
+      token,
+      body: { course: v.course, preferredStart: v.preferredStart.slice(0, 80), message: v.message.slice(0, 1000) },
+    });
+  } catch (error) {
+    return { error: problem(error), values: v };
+  }
+  revalidatePath("/account/courses/");
+  redirect("/account/courses/?applied=" + encodeURIComponent(application.number));
+}
+
+/** Withdraw this account's own application, only while it is still waiting. */
+export async function withdrawCourse(_: FormState, form: FormData): Promise<FormState> {
+  const id = field(form, "id", 12);
+  const { token } = await requireCustomer("/account/courses/");
+  if (!/^\d{1,12}$/.test(id)) return { error: "Application not found." };
+  try {
+    await api("/customers/me/courses/" + id + "/withdraw", { method: "POST", token });
+  } catch (error) {
+    return { error: problem(error) };
+  }
+  revalidatePath("/account/courses/");
+  return { ok: "Your application is withdrawn." };
 }

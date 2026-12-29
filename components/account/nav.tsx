@@ -1,14 +1,15 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarPlus, ClipboardList, KeyRound, UserRound } from "lucide-react";
+import { CalendarPlus, ClipboardList, GraduationCap, KeyRound, UserRound } from "lucide-react";
 import { LogoutButton } from "./forms";
 
-/** The only five things a customer can do. Nothing else of the CMS is reachable. */
+/** What an account can do: services as a customer, courses as a student. Nothing else of the CMS. */
 const links = [
   { href: "/account/", label: "My Profile", icon: UserRound, exact: true },
   { href: "/account/bookings/", label: "My Bookings", icon: ClipboardList },
   { href: "/account/book/", label: "Book a Service", icon: CalendarPlus },
+  { href: "/account/courses/", label: "My Courses", icon: GraduationCap },
   { href: "/account/password/", label: "Change Password", icon: KeyRound },
 ];
 

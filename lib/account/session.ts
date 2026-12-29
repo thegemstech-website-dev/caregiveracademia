@@ -3,7 +3,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { api, ApiError } from "./api";
-import type { Booking, Customer } from "./types";
+import type { Booking, CourseApplication, Customer } from "./types";
 
 /**
  * The customer's CMS token lives only in this cookie. It is httpOnly, so no
@@ -61,6 +61,12 @@ export async function myBooking(number: string) {
     if (error instanceof ApiError && (error.status === 404 || error.status === 403)) return null;
     throw error;
   }
+}
+
+/** Only this account's course applications and enrolments: the CMS filters by the token's owner. */
+export async function myCourses() {
+  const { token: t } = await requireCustomer("/account/courses/");
+  return api<CourseApplication[]>("/customers/me/courses", { token: t });
 }
 
 /** Published services by category, from the CMS. Empty if none are set up yet. */

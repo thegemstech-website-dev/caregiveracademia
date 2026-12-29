@@ -1,5 +1,6 @@
 "use client";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { ApplyCta } from "@/components/account/apply-cta";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -21,8 +22,6 @@ import type { Section } from "@/lib/rich";
 import { Rich } from "./rich";
 import { useSite } from "./site";
 import { Action } from "./ui";
-import { CmsForm } from "./cms-form";
-import type { CmsForm as Form } from "@/lib/forms";
 import { SearchSelect } from "./cms-form";
 function SelectCourse({
   value,
@@ -253,7 +252,7 @@ export function EnquiryForm({
     </form>
   );
 }
-type Steps = { options?: Section; portal?: Section; form?: Form };
+type Steps = { options?: Section; portal?: Section };
 export function Admission(steps: Steps) {
   const params = useSearchParams();
   return (
@@ -268,7 +267,6 @@ export function AdmissionForm({
   initial = "",
   options,
   portal,
-  form,
 }: { initial?: string } & Steps) {
   const { ask, branch, bySlug, year } = useSite();
   // The checklist stays visible. The advice makes way for the chosen course.
@@ -341,23 +339,20 @@ export function AdmissionForm({
             </Action>
           </div>
         </div>
-        {form && (
-          <div className="admission-apply" id="apply">
-            <span>
-              <Send size={22} aria-hidden />
-            </span>
-            <div>
-              <h2>Apply online here</h2>
-              <p>
-                Prefer not to use the portal? Send your details and admissions
-                will contact you to confirm your place, batch and fee.
-              </p>
-              <Suspense>
-                <CmsForm form={form} defaults={{ course: c?.slug || "" }} />
-              </Suspense>
-            </div>
+        <div className="admission-apply" id="apply">
+          <span>
+            <Send size={22} aria-hidden />
+          </span>
+          <div>
+            <h2>Apply online here</h2>
+            <p>
+              Prefer not to use the portal? Sign in or create an account to
+              apply. Admissions will call you to confirm your place, batch
+              and fee.
+            </p>
+            <ApplyCta course={c?.slug} />
           </div>
-        )}
+        </div>
       </div>
       <aside className="summary-box admission-summary">
         <div className="admission-summary-top">

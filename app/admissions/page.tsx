@@ -5,15 +5,11 @@ import { Photo } from "@/components/photo";
 import { Admission, AdmissionForm } from "@/components/enquiry";
 import { More, Rich } from "@/components/rich";
 import { need, pageMeta } from "@/lib/meta";
-import { getForm } from "@/lib/blocks";
 import { PageExtras } from "@/components/extras";
 export const generateMetadata = () =>
   pageMeta("admissions", "/images/students-760.webp");
 export default async function Page() {
-  const [page, form] = await Promise.all([
-    need("admissions"),
-    getForm("course-application"),
-  ]);
+  const page = await need("admissions");
   const [options, portal, ...more] = page.sections;
   return (
     <>
@@ -56,8 +52,8 @@ export default async function Page() {
           </div>
         </div>
       </section>
-      <Suspense fallback={<AdmissionForm options={options} portal={portal} form={form} />}>
-        <Admission options={options} portal={portal} form={form} />
+      <Suspense fallback={<AdmissionForm options={options} portal={portal} />}>
+        <Admission options={options} portal={portal} />
       </Suspense>
       <More sections={more} />
       <PageExtras slug="admissions" />
