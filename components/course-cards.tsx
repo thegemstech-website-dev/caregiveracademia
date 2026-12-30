@@ -2,13 +2,14 @@
 import { useState } from "react";
 import { ArrowRight, Columns2, Sparkles, X } from "lucide-react";
 import { comparison, type Course } from "@/lib/courses";
+import type { Part } from "@/lib/text";
 import { Action, CourseCard } from "./ui";
 
 /**
  * Course cards exactly as on the Courses page: fee strip, View course and a
  * Compare tick. Ticked courses open side by side on the Courses page.
  */
-export function CourseCards({ courses }: { courses: Course[] }) {
+export function CourseCards({ courses, help }: { courses: Course[]; help?: Part }) {
   const [ids, setIds] = useState<string[]>([]);
   const hasMax = ids.length === 3;
   const selection = ids
@@ -41,19 +42,23 @@ export function CourseCards({ courses }: { courses: Course[] }) {
             }
           />
         ))}
-        <aside className="finder-cta">
-          <span className="finder-cta-icon">
-            <Sparkles size={22} aria-hidden />
-          </span>
-          <h3>Not sure which fits?</h3>
-          <p>Answer four quick questions and we’ll suggest a course for you.</p>
-          <Action href="/#match" className="btn">
-            Find my course
-            <span className="btn-go">
-              <ArrowRight size={16} />
+        {help?.title ? (
+          <aside className="finder-cta">
+            <span className="finder-cta-icon">
+              <Sparkles size={22} aria-hidden />
             </span>
-          </Action>
-        </aside>
+            <h3>{help.title}</h3>
+            {help.text ? <p>{help.text}</p> : null}
+            {help.links.map((l) => (
+              <Action key={l.href} href={l.href} className="btn">
+                {l.label}
+                <span className="btn-go">
+                  <ArrowRight size={16} />
+                </span>
+              </Action>
+            ))}
+          </aside>
+        ) : null}
       </div>
       {ids.length > 0 && (
         <div className="compare-tray">

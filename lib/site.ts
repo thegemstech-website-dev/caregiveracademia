@@ -15,6 +15,8 @@ export type Person = {
 };
 /** Everything shared across pages. Plain data, so browser code can use it. */
 export type SiteData = {
+  /** Site-wide wording: the "(page text)" spots of the CMS Site details page. */
+  shared?: Record<string, import("./text").Block>;
   branch: {
     name: string;
     /** The site logo from CMS → Theme & Layout. */

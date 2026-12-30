@@ -55,6 +55,12 @@ const config: NextConfig = {
   devIndicators: false,
   images: { unoptimized: true },
   // The styles travel inside each page, so phones can draw it without a second request.
-  experimental: { cpus: 3, inlineCss: true },
+  experimental: {
+    cpus: 3,
+    inlineCss: true,
+    // Parents' documents: two scans of up to 10 MB each, sent in one form.
+    serverActions: { bodySizeLimit: "22mb" },
+    proxyClientMaxBodySize: "22mb",
+  },
 };
 export default config;

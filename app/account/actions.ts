@@ -5,7 +5,10 @@ import { api, ApiError } from "@/lib/account/api";
 import { endSession, requireCustomer, startSession } from "@/lib/account/session";
 import {
   durationUnits,
+  MAX_BOOKING_DOCUMENTS,
+  MAX_DOCUMENT_MB,
   scheduleTypes,
+  todayInNepal,
   type Booking,
   type CourseApplication,
   type Customer,
@@ -106,7 +109,7 @@ export async function createBooking(_: FormState, form: FormData): Promise<FormS
   const { token } = await requireCustomer("/account/book/");
   const v = keep(form, bookingFields);
   const duration = Number(v.duration);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayInNepal();
   const errors = [
     !v.service && "Choose a service.",
     !scheduleTypes.some((t) => t.value === v.scheduleType) && "Choose a schedule type.",
@@ -137,8 +140,31 @@ export async function createBooking(_: FormState, form: FormData): Promise<FormS
   } catch (error) {
     return { error: problem(error), values: v };
   }
+  // Then the named documents. A failed upload never loses the booking: the
+  // customer is told and can add the file again on the booking's page.
+  const names = form.getAll("docName").map((n) => String(n).trim().slice(0, 120));
+  const files = form.getAll("docFile");
+  let failed = 0;
+  for (let i = 0; i < Math.min(files.length, MAX_BOOKING_DOCUMENTS); i++) {
+    const file = files[i];
+    if (!(file instanceof File) || !file.size) continue;
+    const body = new FormData();
+    body.set("name", names[i] || file.name);
+    body.set("file", file, file.name);
+    try {
+      await api("/customers/me/bookings/" + encodeURIComponent(booking.number) + "/documents", {
+        method: "POST",
+        token,
+        body,
+      });
+    } catch {
+      failed++;
+    }
+  }
   revalidatePath("/account/bookings/");
-  redirect("/account/bookings/" + encodeURIComponent(booking.number) + "/?new=1");
+  redirect(
+    "/account/bookings/" + encodeURIComponent(booking.number) + "/?new=1" + (failed ? "&docs=" + failed : ""),
+  );
 }
 
 export async function cancelBooking(_: FormState, form: FormData): Promise<FormState> {
@@ -188,4 +214,44 @@ export async function withdrawCourse(_: FormState, form: FormData): Promise<Form
   }
   revalidatePath("/account/courses/");
   return { ok: "Your application is withdrawn." };
+}
+
+
+/** Add one named document to an open booking. */
+export async function addDocument(_: FormState, form: FormData): Promise<FormState> {
+  const number = field(form, "number", 40);
+  const name = field(form, "name", 120);
+  const { token } = await requireCustomer("/account/bookings/");
+  if (!/^[\w-]{1,40}$/.test(number)) return { error: "Booking not found." };
+  const file = form.get("file");
+  if (!name) return { error: "Give the document a name.", values: { name } };
+  if (!(file instanceof File) || !file.size) return { error: "Choose a file to upload.", values: { name } };
+  if (file.size > MAX_DOCUMENT_MB * 1024 * 1024)
+    return { error: `Each document must be ${MAX_DOCUMENT_MB} MB or smaller.`, values: { name } };
+  const body = new FormData();
+  body.set("name", name);
+  body.set("file", file, file.name);
+  try {
+    // The CMS checks the booking belongs to this customer and that the file really is a photo or PDF.
+    await api("/customers/me/bookings/" + encodeURIComponent(number) + "/documents", { method: "POST", token, body });
+  } catch (error) {
+    return { error: problem(error), values: { name } };
+  }
+  revalidatePath("/account/bookings/" + encodeURIComponent(number) + "/");
+  return { ok: "Uploaded." };
+}
+
+/** Remove one named document. */
+export async function removeDocument(_: FormState, form: FormData): Promise<FormState> {
+  const number = field(form, "number", 40);
+  const id = field(form, "id", 12);
+  const { token } = await requireCustomer("/account/bookings/");
+  if (!/^[\w-]{1,40}$/.test(number) || !/^\d{1,12}$/.test(id)) return { error: "Document not found." };
+  try {
+    await api("/customers/me/bookings/" + encodeURIComponent(number) + "/documents/" + id, { method: "DELETE", token });
+  } catch (error) {
+    return { error: problem(error) };
+  }
+  revalidatePath("/account/bookings/" + encodeURIComponent(number) + "/");
+  return { ok: "Removed." };
 }

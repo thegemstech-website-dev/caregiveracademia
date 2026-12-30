@@ -53,6 +53,26 @@ const body = (req) =>
       }
     });
   });
+/** The raw request body, for multipart uploads. */
+const rawBody = (req) =>
+  new Promise((resolve) => {
+    const parts = [];
+    req.on("data", (c) => parts.push(c));
+    req.on("end", () => resolve(Buffer.concat(parts)));
+  });
+/** Scans kept in memory, served at /files/<random key> like the CMS's private links. */
+const files = new Map();
+/** What a file really is, from its first bytes (same rule as the CMS). */
+const sniff = (b) => {
+  if (b.length < 12) return null;
+  if (b.subarray(0, 4).toString("latin1") === "%PDF") return { kind: "pdf", type: "application/pdf" };
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { kind: "image", type: "image/jpeg" };
+  if (b[0] === 0x89 && b.subarray(1, 4).toString("latin1") === "PNG") return { kind: "image", type: "image/png" };
+  if (b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP")
+    return { kind: "image", type: "image/webp" };
+  return null;
+};
+const doc = (d) => (d ? { url: "http://localhost:4010/files/" + d.key, kind: d.kind } : null);
 const text = (v, max = 500) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const publicCustomer = (c) => ({ id: c.id, name: c.name, email: c.email, phone: c.phone, address: c.address, role: "CUSTOMER" });
 /** What a customer may see of a booking: never internal notes or staff ids. */
@@ -71,7 +91,9 @@ const publicBooking = (b) => ({
   history: b.history,
   staffName: b.staffName,
   createdAt: b.createdAt,
+  documents: (b.documents || []).map((d) => ({ id: d.id, name: d.name, url: doc(d.file).url, kind: d.file.kind, size: d.size, uploadedBy: d.uploadedBy, createdAt: d.createdAt })),
 });
+let nextDocumentId = 1;
 const issue = (customer) => {
   const token = randomBytes(24).toString("hex");
   sessions.set(token, customer.id);
@@ -127,6 +149,13 @@ createServer(async (req, res) => {
   const path = url.pathname.replace(/\/$/, "");
   const m = (re) => path.match(re);
   try {
+    const file = m(/^\/files\/([a-f0-9]{48})$/);
+    if (file && req.method === "GET") {
+      const f = files.get(file[1]);
+      if (!f) return send(res, 404, "Not found.");
+      res.writeHead(200, { "Content-Type": f.type, "Cache-Control": "private, no-store" });
+      return res.end(f.buffer);
+    }
     // Public
     if (req.method === "GET" && path === "/services") return send(res, 200, { categories });
 
@@ -343,6 +372,43 @@ createServer(async (req, res) => {
       booking.status = "CANCELLED";
       booking.history.push({ status: "CANCELLED", at: new Date().toISOString() });
       return send(res, 200, publicBooking(booking));
+    }
+
+    // Named documents for the person who needs care, on this customer's own booking.
+    const docAdd = m(/^\/customers\/me\/bookings\/([\w-]+)\/documents$/);
+    const docDel = m(/^\/customers\/me\/bookings\/([\w-]+)\/documents\/(\d+)$/);
+    if ((docAdd && req.method === "POST") || (docDel && req.method === "DELETE")) {
+      const booking = own.find((b) => b.number === (docAdd || docDel)[1]);
+      if (!booking) return send(res, 404, "Booking not found");
+      if (["COMPLETED", "CANCELLED", "REJECTED"].includes(booking.status))
+        return send(res, 409, "This booking is closed, so its documents can no longer be changed.");
+      booking.documents ||= [];
+      if (docDel) {
+        const d = booking.documents.find((x) => x.id === Number(docDel[2]));
+        if (!d) return send(res, 404, "Document not found");
+        booking.documents = booking.documents.filter((x) => x !== d);
+        files.delete(d.file.key);
+        return send(res, 200, null);
+      }
+      const raw = await rawBody(req);
+      const form = await new Request("http://x", { method: "POST", headers: { "content-type": req.headers["content-type"] || "" }, body: raw })
+        .formData()
+        .catch(() => null);
+      if (!form) return send(res, 400, "Send the document as a form upload.");
+      const name = text(form.get("name"), 120);
+      const f = form.get("file");
+      if (!name) return send(res, 400, "Give the document a name.");
+      if (!f || typeof f === "string" || !f.size) return send(res, 400, "Choose a file to upload.");
+      const buffer = Buffer.from(await f.arrayBuffer());
+      if (buffer.length > 10 * 1024 * 1024) return send(res, 400, "Each document must be 10 MB or smaller.");
+      const found = sniff(buffer);
+      if (!found) return send(res, 400, "The file must be a photo (JPG, PNG, WEBP, HEIC) or a PDF.");
+      if (booking.documents.length >= 10) return send(res, 400, "A booking can hold up to 10 documents.");
+      const key = randomBytes(24).toString("hex");
+      files.set(key, { buffer, type: found.type });
+      const d = { id: nextDocumentId++, name, file: { key, kind: found.kind }, size: buffer.length, uploadedBy: "Customer", createdAt: new Date().toISOString() };
+      booking.documents.push(d);
+      return send(res, 201, publicBooking(booking).documents.at(-1));
     }
 
     // Default deny: a customer may use nothing else (admin, staff, CMS routes).

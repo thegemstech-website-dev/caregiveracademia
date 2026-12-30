@@ -14,6 +14,21 @@ import {
 import { useSite } from "./site";
 import { Action, CourseCard } from "./ui";
 import { SearchSelect } from "./cms-form";
+import { vars, type Part } from "@/lib/text";
+
+/** Wording for the directory, one CMS spot each. */
+export type DirectoryText = {
+  toolbar: Part;
+  help: Part;
+  tip: Part;
+  none: Part;
+  note: Part;
+  tray: Part;
+  dialog: Part;
+};
+const say = (s: string | undefined, values: Record<string, string | number> = {}) =>
+  vars(s ?? "", Object.fromEntries(Object.entries(values).map(([k, v]) => [k, String(v)])));
+const plural = (n: number, one?: string, many?: string) => say(n === 1 ? one : many, { n });
 const initial = { type: "All", sort: "default", q: "", ids: [] as string[] };
 const groups = ["All", general, abroad];
 const key = "butwal-directory-v1";
@@ -24,7 +39,10 @@ function ComparisonLink({ receive }: { receive: (s: string) => void }) {
   }, [query, receive]);
   return null;
 }
-export default function Directory() {
+export default function Directory({ text }: { text: DirectoryText }) {
+  const bar = text.toolbar.list,
+    tray = text.tray.list,
+    dlg = text.dialog.list;
   const { courses, bySlug } = useSite();
   const valid = useCallback(
     (ids: string[]) => [...new Set(ids)].filter((s) => !!bySlug(s)).slice(0, 3),
@@ -137,7 +155,7 @@ export default function Directory() {
               aria-pressed={type === g}
               onClick={() => update({ type: g })}
             >
-              {g}
+              {g === "All" ? bar[0] : g}
             </button>
           ))}
         </div>
@@ -145,8 +163,8 @@ export default function Directory() {
           <Search size={19} />
           <input
             type="search"
-            aria-label="Search courses"
-            placeholder="Search courses"
+            aria-label={bar[1]}
+            placeholder={bar[1]}
             value={q}
             onChange={(e) => update({ q: e.target.value })}
           />
@@ -157,21 +175,21 @@ export default function Directory() {
             value={sort}
             change={(v) => update({ sort: v || "default" })}
             options={[
-              { label: "Recommended order", value: "default" },
-              { label: "Lowest fee first", value: "fee" },
-              { label: "Shortest first", value: "duration" },
+              { label: bar[2] ?? "", value: "default" },
+              { label: bar[3] ?? "", value: "fee" },
+              { label: bar[4] ?? "", value: "duration" },
             ]}
           />
         </div>
       </div>
       <div className="directory-status">
         <span aria-live="polite">
-          {results.length} {results.length === 1 ? "course" : "courses"} ·{" "}
-          {ids.length} selected
+          {plural(results.length, bar[5], bar[6])} ·{" "}
+          {say(bar[7], { n: ids.length })}
         </span>
         <button className="link" onClick={() => set({ ...initial, ids })}>
           <RotateCcw size={16} />
-          Reset filters
+          {bar[8]}
         </button>
       </div>
       {results.length ? (
@@ -188,69 +206,70 @@ export default function Directory() {
                     checked={ids.includes(c.slug)}
                     disabled={hasMax && !ids.includes(c.slug)}
                     onChange={() => toggle(c.slug)}
-                    aria-label={"Compare " + c.title}
+                    aria-label={bar[9] + " " + c.title}
                   />
-                  Compare
+                  {bar[9]}
                 </label>
               }
             />
           ))}
-          <aside className="finder-cta">
-            <span className="finder-cta-icon">
-              <Sparkles size={22} aria-hidden />
-            </span>
-            <h3>Not sure which fits?</h3>
-            <p>Answer four quick questions and we’ll suggest a course for you.</p>
-            <Action href="/#match" className="btn">
-              Find my course
-              <span className="btn-go">
-                <ArrowRight size={16} />
+          {text.help.title && (
+            <aside className="finder-cta">
+              <span className="finder-cta-icon">
+                <Sparkles size={22} aria-hidden />
               </span>
-            </Action>
-          </aside>
-          {(results.length + 1) % 4 !== 0 && (
+              <h3>{text.help.title}</h3>
+              {text.help.text && <p>{text.help.text}</p>}
+              {text.help.links.map((l) => (
+                <Action key={l.href} href={l.href} className="btn">
+                  {l.label}
+                  <span className="btn-go">
+                    <ArrowRight size={16} />
+                  </span>
+                </Action>
+              ))}
+            </aside>
+          )}
+          {text.tip.title && (results.length + (text.help.title ? 1 : 0)) % 4 !== 0 && (
             <aside className="compare-tip">
               <span className="compare-tip-icon">
                 <SquareCheck size={22} aria-hidden />
               </span>
-              <h3>Compare side by side</h3>
-              <p>
-                Tick <strong>Compare</strong> on two or three courses to see their
-                focus, hours and fees together.
-              </p>
+              <h3>{text.tip.title}</h3>
+              {text.tip.text && <p>{text.tip.text}</p>}
               <span className="compare-tip-count">
-                {ids.length} of 3 selected
+                {say(text.tip.list[0], { n: ids.length })}
               </span>
             </aside>
           )}
         </div>
       ) : (
         <div className="empty">
-          <h2>No matching courses</h2>
-          <p>Try a different name or remove a filter.</p>
-          <button className="btn" onClick={() => set({ ...initial, ids })}>
-            Show all courses
-          </button>
+          {text.none.title && <h2>{text.none.title}</h2>}
+          {text.none.text && <p>{text.none.text}</p>}
+          {text.none.list[0] && (
+            <button className="btn" onClick={() => set({ ...initial, ids })}>
+              {text.none.list[0]}
+            </button>
+          )}
         </div>
       )}
-      <div className="fine mt-5">
-        Fee ranges sort by the lower amount.{" "}
-        <Action href="/contact?topic=Fees#counselling">
-          Confirm current fee
-        </Action>
-      </div>
+      {(text.note.text || text.note.links.length > 0) && (
+        <div className="fine mt-5">
+          {text.note.text}{" "}
+          {text.note.links.map((l) => (
+            <Action key={l.href} href={l.href}>
+              {l.label}
+            </Action>
+          ))}
+        </div>
+      )}
       {ids.length > 0 && (
         <div className="compare-tray">
           <div className="wrap">
             <div className="selection">
-              <strong aria-live="polite">{ids.length} of 3 selected</strong>
-              <p>
-                {hasMax
-                  ? "Remove one to select another."
-                  : ids.length === 1
-                    ? "Select at least one more course."
-                    : "You can add one more course."}
-              </p>
+              <strong aria-live="polite">{say(tray[0], { n: ids.length })}</strong>
+              <p>{hasMax ? tray[1] : ids.length === 1 ? tray[2] : tray[3]}</p>
             </div>
             <div className="remove-list" aria-label="Remove selected courses">
               {selection.map((c) => (
@@ -264,11 +283,11 @@ export default function Directory() {
               ))}
             </div>
             <button className="link" onClick={clear}>
-              Clear all
+              {tray[4]}
             </button>
             <button className="btn" disabled={ids.length < 2} onClick={open}>
               <Columns2 size={18} />
-              Compare {ids.length} {ids.length === 1 ? "course" : "courses"}
+              {plural(ids.length, tray[5], tray[6])}
             </button>
           </div>
         </div>
@@ -280,7 +299,7 @@ export default function Directory() {
         onClose={dismiss}
       >
         <div className="dialog-title">
-          <h2 id="compare-title">Compare courses</h2>
+          <h2 id="compare-title">{text.dialog.title}</h2>
           <button
             aria-label="Close comparison"
             className="iconbtn"
@@ -295,7 +314,7 @@ export default function Directory() {
               <div className="swap">
                 {pair.map((n, i) => (
                   <label key={i}>
-                    Course {i + 1}
+                    {say(dlg[0], { n: i + 1 })}
                     <select
                       value={n}
                       onChange={(e) => pick(i, Number(e.target.value))}
@@ -310,14 +329,16 @@ export default function Directory() {
                 ))}
               </div>
             )}
-            <CompareTable items={selection} mobile={false} />
-            <CompareTable items={pair.map((i) => selection[i])} mobile />
+            <CompareTable items={selection} mobile={false} words={dlg} />
+            <CompareTable items={pair.map((i) => selection[i])} mobile words={dlg} />
             <div className="actions">
-              <Action href="/contact?topic=Fees#counselling">
-                Confirm current fee
-              </Action>
+              {text.dialog.links.map((l) => (
+                <Action key={l.href} href={l.href}>
+                  {l.label}
+                </Action>
+              ))}
               <button className="link" onClick={() => dialog.current?.close()}>
-                Change selection
+                {dlg[10]}
               </button>
             </div>
           </>
@@ -326,23 +347,31 @@ export default function Directory() {
     </div>
   );
 }
-function CompareTable({ items, mobile }: { items: Course[]; mobile: boolean }) {
+function CompareTable({
+  items,
+  mobile,
+  words: w,
+}: {
+  items: Course[];
+  mobile: boolean;
+  words: string[];
+}) {
   const { year, ask } = useSite();
   const rows: [string, (c: Course) => React.ReactNode][] = [
-    ["Focus", (c) => c.focus],
-    ["Training", time],
-    [year + " fee", (c) => <strong>{price(c)}</strong>],
-    ["Language", (c) => c.language || "Ask admissions"],
+    [w[2] ?? "", (c) => c.focus],
+    [w[3] ?? "", time],
+    [say(w[4], { year }), (c) => <strong>{price(c)}</strong>],
+    [w[5] ?? "", (c) => c.language || w[6]],
     [
-      "Next steps",
+      w[7] ?? "",
       (c) => (
         <>
-          <Action href={detail(c)} label={"View " + c.title}>
-            View course
+          <Action href={detail(c)} label={w[8] + ": " + c.title}>
+            {w[8]}
           </Action>
           <br />
-          <Action href={ask(c)} label={"Ask about " + c.title}>
-            Enquire
+          <Action href={ask(c)} label={w[9] + ": " + c.title}>
+            {w[9]}
           </Action>
         </>
       ),
@@ -352,7 +381,7 @@ function CompareTable({ items, mobile }: { items: Course[]; mobile: boolean }) {
     <table className={"compare-grid " + (mobile ? "small-view" : "wide-view")}>
       <thead>
         <tr>
-          <th scope="col">Programme</th>
+          <th scope="col">{w[1]}</th>
           {items.map((c) => (
             <th scope="col" key={c.slug}>
               {c.title}

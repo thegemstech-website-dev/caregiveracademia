@@ -4,9 +4,31 @@ import { CalendarDays, MessageCircle } from "lucide-react";
 import { Action, Label } from "./ui";
 import { SearchSelect } from "./cms-form";
 import { useSite } from "./site";
+import { vars, type Block } from "@/lib/text";
 
 const round = (n: number) => Math.ceil(n / 100) * 100;
-export function Planner() {
+/**
+ * Wording from the CMS spot "Fees · Planner": label (Heading), main heading
+ * (Heading 2), fine print (text), then bullets in this order: Course; Training
+ * each week; {n} hours; Time to save; {n} month; {n} months; {hours} training
+ * hours would take about; {n} weeks; To save the published fee, set aside about;
+ * a month; Ask for class times; Ask about instalments.
+ */
+export function Planner({ text }: { text: Block }) {
+  const [
+    courseLabel = "",
+    weekLabel = "",
+    hoursUnit = "{n}",
+    saveLabel = "",
+    monthUnit = "{n}",
+    monthsUnit = "{n}",
+    takes = "",
+    weeksUnit = "{n}",
+    setAside = "",
+    perMonth = "",
+    askTimes = "",
+    askInstalments = "",
+  ] = text.list;
   const { ask, courses: all } = useSite();
   const courses = all.filter((c) => c.hours && c.fee.length);
   const [slug, set] = useState("caregiving-level-iv");
@@ -21,9 +43,9 @@ export function Planner() {
   return (
     <section className="wrap section planner" aria-labelledby="planner-title">
       <div>
-        <Label>Planner</Label>
-        <h2 id="planner-title">Plan your time and savings</h2>
-        <label htmlFor="plan-course">Course</label>
+        {text.title ? <Label>{text.title}</Label> : null}
+        <h2 id="planner-title">{text.heading}</h2>
+        <label htmlFor="plan-course">{courseLabel}</label>
         <SearchSelect
           id="plan-course"
           value={c.slug}
@@ -31,7 +53,7 @@ export function Planner() {
           options={courses.map((item) => ({ label: item.title, value: item.slug }))}
         />
         <label htmlFor="plan-hours">
-          Training each week <output>{weekly} hours</output>
+          {weekLabel} <output>{vars(hoursUnit, { n: weekly })}</output>
         </label>
         <input
           id="plan-hours"
@@ -40,15 +62,13 @@ export function Planner() {
           max={40}
           step={5}
           value={weekly}
-          aria-valuetext={weekly + " hours a week"}
+          aria-valuetext={vars(hoursUnit, { n: weekly })}
           style={{ "--fill": ((weekly - 10) / 30) * 100 + "%" } as never}
           onChange={(e) => study(Number(e.target.value))}
         />
         <label htmlFor="plan-months">
-          Time to save{" "}
-          <output>
-            {months} {months === 1 ? "month" : "months"}
-          </output>
+          {saveLabel}{" "}
+          <output>{vars(months === 1 ? monthUnit : monthsUnit, { n: months })}</output>
         </label>
         <input
           id="plan-months"
@@ -56,33 +76,30 @@ export function Planner() {
           min={1}
           max={12}
           value={months}
-          aria-valuetext={months + (months === 1 ? " month" : " months")}
+          aria-valuetext={vars(months === 1 ? monthUnit : monthsUnit, { n: months })}
           style={{ "--fill": ((months - 1) / 11) * 100 + "%" } as never}
           onChange={(e) => save(Number(e.target.value))}
         />
       </div>
       <div className="plan-result">
         <div aria-live="polite">
-          <p>{c.hours} training hours would take about</p>
-          <strong>{weeks} weeks</strong>
-          <p>To save the published fee, set aside about</p>
+          <p>{vars(takes, { hours: c.hours })}</p>
+          <strong>{vars(weeksUnit, { n: weeks })}</strong>
+          <p>{setAside}</p>
           <strong>
             {monthly}
-            <small> a month</small>
+            <small> {perMonth}</small>
           </strong>
         </div>
-        <p className="fine">
-          This is an estimate for your own planning. It is not a class timetable
-          or an instalment offer.
-        </p>
+        {text.text ? <p className="fine">{text.text}</p> : null}
         <div className="actions">
           <Action href={ask(c, "Class schedule")} className="btn">
             <CalendarDays size={18} />
-            Ask for class times
+            {askTimes}
           </Action>
           <Action href={ask(c, "Instalments")}>
             <MessageCircle size={18} />
-            Ask about instalments
+            {askInstalments}
           </Action>
         </div>
       </div>

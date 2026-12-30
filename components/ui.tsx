@@ -60,11 +60,12 @@ export function Action({
   );
 }
 export function Brand({ onNavigate }: { onNavigate?: () => void } = {}) {
-  const { branch } = useSite();
+  const { branch, shared } = useSite();
+  const tag = shared?.["header"]?.title;
   return (
     <Link onClick={onNavigate} href="/" aria-label={branch.name + " home"} className="brand">
       <img src={branch.logo} width={1470} height={420} alt={branch.name} />
-      <span>Butwal</span>
+      {tag ? <span>{tag}</span> : null}
     </Link>
   );
 }
@@ -233,18 +234,22 @@ export function FeeTable({
   items: Course[];
   compact?: boolean;
 }) {
-  const { year, ask } = useSite();
+  const { ask, shared } = useSite();
+  // Wording from the CMS spot "Site details · Fee table": caption, then the
+  // bullets name the columns: course, training time, fee, and the confirm button.
+  const words = shared?.["fee table"];
+  const [course, training, fee, confirm = ""] = words?.list ?? [];
   return (
     <table className="fees-table">
-      <caption>{year} published fees</caption>
+      {words?.text ? <caption>{words.text}</caption> : null}
       <thead>
         <tr>
-          <th scope="col">Course</th>
-          <th scope="col">Training time</th>
-          <th scope="col">Fee (NPR)</th>
+          <th scope="col">{course}</th>
+          <th scope="col">{training}</th>
+          <th scope="col">{fee}</th>
           {!compact && (
             <th scope="col">
-              <span className="sr-only">Enquire on WhatsApp</span>
+              <span className="sr-only">{confirm}</span>
             </th>
           )}
         </tr>
@@ -259,12 +264,9 @@ export function FeeTable({
             <td>{price(c)}</td>
             {!compact && (
               <td>
-                <Action
-                  href={ask(c, "Fees")}
-                  label={"Confirm fee for " + c.title + " on WhatsApp"}
-                >
+                <Action href={ask(c, "Fees")} label={confirm + ": " + c.title}>
                   <MessageCircle size={17} />
-                  Confirm fee
+                  {confirm}
                 </Action>
               </td>
             )}
@@ -295,9 +297,15 @@ export function Quick({ names }: { names: string[] }) {
 export function Trainer({
   full = false,
   person,
+  label,
+  profile,
 }: {
   full?: boolean;
   person?: Person;
+  /** Small label above the name, from the CMS. */
+  label?: string;
+  /** Link text to the person's page, from the CMS. */
+  profile?: string;
 }) {
   const lead = useSite().team[0];
   const t = person || lead;
@@ -311,21 +319,15 @@ export function Trainer({
         priority={full}
       />
       <div>
-        <Label>{full ? "Campus leadership" : "Meet your lead trainer"}</Label>
+        {label ? <Label>{label}</Label> : null}
         <h2>{t.name}</h2>
         <h3>{t.role}</h3>
         <Rich nodes={t.bio} />
-        {full ? (
-          t.slug && (
-            <Action href={"/posts/" + t.slug + "/"}>
-              View profile <ArrowRight size={18} />
-            </Action>
-          )
-        ) : (
-          <Action href="/about#team">
-            Meet the team <ArrowRight size={18} />
+        {profile && t.slug ? (
+          <Action href={full ? "/posts/" + t.slug + "/" : "/about#team"}>
+            {profile} <ArrowRight size={18} />
           </Action>
-        )}
+        ) : null}
       </div>
     </section>
   );

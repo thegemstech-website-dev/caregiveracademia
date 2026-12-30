@@ -3,17 +3,38 @@ import { ArrowRight, HeartHandshake, ShieldCheck, Stethoscope } from "lucide-rea
 import { Label, SweepTitle } from "@/components/ui";
 import { getServices } from "@/lib/account/session";
 import { priceText } from "@/lib/account/types";
-import { meta } from "@/lib/meta";
+import { meta, origin } from "@/lib/meta";
+import { getPage } from "@/lib/content";
+import { JsonLd, breadcrumbs } from "@/components/json-ld";
 
 export const dynamic = "force-dynamic";
-export const generateMetadata = () =>
-  meta("/services", "Care services", "Home care, nursing and support services you can book online in Butwal.");
+/** Title and description come from the "services" page in the CMS. */
+export async function generateMetadata() {
+  const page = await getPage("services").catch(() => undefined);
+  return meta(
+    "/services",
+    page?.seoTitle || "Home care and elderly care services in Butwal",
+    page?.seoDesc ||
+      "Home care, home nursing, elderly care and patient attendant services in Butwal, Nepal. Book online and our team assigns a trained caregiver.",
+  );
+}
 
 export default async function Page() {
   const categories = await getServices();
   const count = categories.reduce((n, c) => n + c.services.length, 0);
+  const structured = [
+    {
+      "@type": "ItemList",
+      name: "Care services",
+      itemListElement: categories
+        .flatMap((c) => c.services)
+        .map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, url: origin + "/services/" + s.slug + "/" })),
+    },
+    breadcrumbs([{ name: "Care services", path: "/services" }]),
+  ];
   return (
     <>
+      <JsonLd data={structured} />
       <section className="cms-hero svc-hero">
         <div className="wrap cms-hero-grid">
           <div>

@@ -1,0 +1,217 @@
+{
+  "_readme": "Fixed wording of the designed pages. Each entry becomes a CMS section '<Page> · <spot> (page text)'. Heading = title; Text = html (paragraphs, bullet lists, links, one picture). Load with: node scripts/seed-page-text.mjs",
+  "contact": [
+    {
+      "spot": "Hero",
+      "title": "Contact us",
+      "html": "<p><img src=\"/images/advice-760.webp\" alt=\"A counsellor talking with a student in Butwal\"></p>"
+    },
+    {
+      "spot": "Hero badge",
+      "title": "Free counselling",
+      "html": "<p>Send us a message below</p>"
+    },
+    {
+      "spot": "Email card",
+      "title": "Email",
+      "html": "<p>Write to us any time. We reply during opening hours.</p>"
+    },
+    {
+      "spot": "Counselling",
+      "title": "Free counselling",
+      "html": "<ul><li>Tell us a little about yourself.</li><li>Admissions calls or messages you back.</li><li>Pick a course that fits you.</li></ul><p><a href=\"/courses\">Browse courses first</a></p>"
+    },
+    {
+      "spot": "Message form",
+      "title": "Send us a message",
+      "html": "<p>Fields marked * are needed.</p>"
+    }
+  ],
+  "home": [
+    {
+      "spot": "Hero",
+      "title": "Kalikanagar, Butwal",
+      "html": "<p><a href=\"/#match\">Find my course</a></p><p><a href=\"/fees\">View fees</a></p>"
+    },
+    {
+      "spot": "Hero badge",
+      "title": "Hands-on practice",
+      "html": "<p>Practical classes on campus</p>"
+    },
+    {
+      "spot": "Hero facts",
+      "title": "",
+      "html": "<ul><li>courses</li><li>training hours</li><li>From</li></ul>"
+    },
+    {
+      "spot": "What we do",
+      "title": "What we do",
+      "html": "<h3>Caregiver courses</h3><p><strong>{courses} courses</strong></p><p>Train in Butwal for care work in Nepal and abroad.</p><p><a href=\"/courses/\">Explore courses</a></p><h3>Care services</h3><p><strong>{services} services</strong></p><p>Book trusted care at home or in hospital for someone you love.</p><p><a href=\"/services/\">See services</a></p><h3>Caregivers</h3><p><strong>Hire or apply</strong></p><p>Trained caregivers for families, and work for trained caregivers.</p><p><a href=\"#caregivers\">Find out how</a></p>"
+    },
+    {
+      "spot": "Care services",
+      "title": "Care services",
+      "html": "<h2>Care for your family, at home or in hospital</h2><p>{services} services across {areas} areas of care. Choose what you need and book online; our team confirms and assigns a suitable caregiver.</p><p><a href=\"/account/book/\">Book care</a></p><p><a href=\"/services/\">All services</a></p><ul><li>{count} services</li><li>View</li></ul>"
+    },
+    {
+      "spot": "Caregivers",
+      "title": "Caregivers",
+      "html": "<h2>Trained caregivers, ready to help</h2><h3>Hire a caregiver</h3><p><strong>For families</strong></p><p><img src=\"/images/aged-care-760.webp\" alt=\"A caregiver supports an older woman at home.\"></p><ul><li>Clinical care only from licensed staff</li><li>Hourly, day, night, live-in or respite care</li><li>See your caregiver's name in your account</li></ul><p><a href=\"/account/book/\">Book a caregiver</a></p><h3>Work as a caregiver</h3><p><strong>For caregivers</strong></p><p><img src=\"/images/practical-760.webp\" alt=\"Caregiver trainees practise with a trainer.\"></p><ul><li>Train on a caregiver course in Butwal</li><li>Send your CV to our placement team</li><li>Get guidance on care roles in Nepal and abroad</li></ul><p><a href=\"/job-placement/\">Find caregiver work</a></p>"
+    },
+    {
+      "spot": "Course finder",
+      "title": "Choose a type of training",
+      "html": "<ul><li>Caregiving skills</li><li>Training for a destination</li></ul><p><a href=\"/courses\">Compare all {count}</a></p><p><a href=\"/#match\">Help me choose</a></p><p><a href=\"/contact?topic=Fees#counselling\">Confirm current fee</a></p>"
+    },
+    {
+      "spot": "Practical class",
+      "title": "How you’ll learn",
+      "html": ""
+    },
+    {
+      "spot": "Practical class badge",
+      "title": "Guided by a trainer",
+      "html": "<p>Learn it, try it, improve it</p>"
+    },
+    {
+      "spot": "Fees",
+      "title": "",
+      "html": "<p><a href=\"/fees\">View all course fees</a></p><p><a href=\"/contact?topic=Fees#counselling\">Confirm current fee</a></p>"
+    },
+    {
+      "spot": "Questions",
+      "title": "Before you enrol",
+      "html": "<p><a href=\"/faq\">All questions</a></p>"
+    },
+    {
+      "spot": "Question help",
+      "title": "Still have a question?",
+      "html": "<p>Our admissions team is happy to help, in person or by phone.</p><p><a href=\"/contact\">Talk to admissions</a></p>"
+    },
+    {
+      "spot": "Course matcher",
+      "title": "Find your course",
+      "html": "<p>Your answers stay on this page. Nothing is saved or sent.</p><h3>Who would you like to care for?</h3><ul><li>Older adults</li><li>Children and families</li><li>Patients, with a nursing team</li><li>I’m open to anyone</li></ul><h3>Where do you hope to use your training?</h3><ul><li>Nepal, or not sure yet</li><li>Israel</li><li>Japan</li><li>Canada</li></ul><h3>What have you finished at school?</h3><ul><li>Class 10 (SEE)</li><li>Class 12 (+2) or above</li><li>Not Class 10 yet</li></ul><h3>How much can you plan to spend?</h3><ul><li>Up to NPR 60,000</li><li>Up to NPR 150,000</li><li>Up to NPR 200,000</li><li>I’m not sure</li></ul>"
+    }
+  ],
+  "courses": [
+    {
+      "spot": "Course help card",
+      "title": "Not sure which fits?",
+      "html": "<p>Answer four quick questions and we’ll suggest a course for you.</p><p><a href=\"/#match\">Find my course</a></p>"
+    },
+    {
+      "spot": "Hero",
+      "title": "Courses",
+      "html": "<ul><li>{courses} courses</li><li>{general} caregiving skills</li><li>{abroad} for a destination</li><li>Compare up to three</li></ul>"
+    },
+    {
+      "spot": "Toolbar",
+      "title": "",
+      "html": "<ul><li>All</li><li>Search courses</li><li>Recommended order</li><li>Lowest fee first</li><li>Shortest first</li><li>{n} course</li><li>{n} courses</li><li>{n} selected</li><li>Reset filters</li><li>Compare</li></ul>"
+    },
+    {
+      "spot": "Compare card",
+      "title": "Compare side by side",
+      "html": "<p>Tick Compare on two or three courses to see their focus, hours and fees together.</p><ul><li>{n} of 3 selected</li></ul>"
+    },
+    {
+      "spot": "No results",
+      "title": "No matching courses",
+      "html": "<p>Try a different name or remove a filter.</p><ul><li>Show all courses</li></ul>"
+    },
+    {
+      "spot": "Fee note",
+      "title": "",
+      "html": "<p>Fee ranges sort by the lower amount.</p><p><a href=\"/contact?topic=Fees#counselling\">Confirm current fee</a></p>"
+    },
+    {
+      "spot": "Compare tray",
+      "title": "",
+      "html": "<ul><li>{n} of 3 selected</li><li>Remove one to select another.</li><li>Select at least one more course.</li><li>You can add one more course.</li><li>Clear all</li><li>Compare {n} course</li><li>Compare {n} courses</li></ul>"
+    },
+    {
+      "spot": "Compare dialog",
+      "title": "Compare courses",
+      "html": "<ul><li>Course {n}</li><li>Programme</li><li>Focus</li><li>Training</li><li>{year} fee</li><li>Language</li><li>Ask admissions</li><li>Next steps</li><li>View course</li><li>Enquire</li><li>Change selection</li></ul><p><a href=\"/contact?topic=Fees#counselling\">Confirm current fee</a></p>"
+    }
+  ],
+  "about": [
+    {
+      "spot": "Hero",
+      "title": "About us",
+      "html": "<ul><li>Kalikanagar, Butwal</li><li>{courses} courses</li><li>{team} people on the team</li></ul><p><img src=\"/images/students-760.webp\" alt=\"Caregiver students at the Butwal campus\"></p><p><img src=\"/images/practical-400.webp\" alt=\"A practical caregiving class in Butwal\"></p>"
+    },
+    {
+      "spot": "Team",
+      "title": "Our team",
+      "html": "<h2>The people you will meet</h2><p><strong>Campus leadership</strong></p><p><a href=\"/about#team\">View profile</a></p>"
+    }
+  ],
+  "fees": [
+    {
+      "spot": "Hero",
+      "title": "Training costs",
+      "html": "<ul><li>{courses} courses</li><li>{year} published fees</li><li>Prices in NPR</li></ul>"
+    },
+    {
+      "spot": "Fee range",
+      "title": "Course fees range from",
+      "html": "<p>to</p><p><strong>Confirm your batch fee</strong></p>"
+    },
+    {
+      "spot": "Notes",
+      "title": "",
+      "html": "<ul><li>Included</li><li>Before you pay</li></ul>"
+    },
+    {
+      "spot": "Planner",
+      "title": "Planner",
+      "html": "<h2>Plan your time and savings</h2><p>This is an estimate for your own planning. It is not a class timetable or an instalment offer.</p><ul><li>Course</li><li>Training each week</li><li>{n} hours</li><li>Time to save</li><li>{n} month</li><li>{n} months</li><li>{hours} training hours would take about</li><li>{n} weeks</li><li>To save the published fee, set aside about</li><li>a month</li><li>Ask for class times</li><li>Ask about instalments</li></ul>"
+    },
+    {
+      "spot": "Paying",
+      "title": "Paying for your course",
+      "html": "<p><strong>Ask about instalments</strong></p>"
+    }
+  ],
+  "site-details": [
+    {
+      "spot": "Header",
+      "title": "Butwal",
+      "html": "<p>The small tag beside the logo is the heading above. The bullets are, in order: the phone menu label, the Sign in button, its hint, and Logout.</p><ul><li>Menu</li><li>Sign in</li><li>Sign in to your account</li><li>Logout</li></ul>"
+    },
+    {
+      "spot": "Phone menu card",
+      "title": "Not sure which course fits?",
+      "html": "<p>Talk to our counsellor in Butwal, free of charge.</p><p><a href=\"/contact#counselling\">Free counselling</a></p>"
+    },
+    {
+      "spot": "Mobile buttons",
+      "title": "",
+      "html": "<ul><li>WhatsApp</li><li>Apply in Butwal</li></ul>"
+    },
+    {
+      "spot": "Fee table",
+      "title": "",
+      "html": "<p>{year} published fees</p><ul><li>Course</li><li>Training time</li><li>Fee (NPR)</li><li>Confirm fee</li></ul>"
+    }
+  ],
+  "faq": [
+    {
+      "spot": "Hero",
+      "title": "Student resources",
+      "html": "<ul><li>All topics</li><li>Search questions, like fees or certificates</li><li>{total} questions in {topics} topics</li><li>{n} question found</li><li>{n} questions found</li><li>{n} question</li><li>{n} questions</li></ul>"
+    },
+    {
+      "spot": "Help card",
+      "title": "Still have a question?",
+      "html": "<p>Our admissions team is happy to help, in person or by phone.</p><p><a href=\"/contact#counselling\">Talk to admissions</a></p>"
+    },
+    {
+      "spot": "No results",
+      "title": "No questions found",
+      "html": "<p>Try a shorter search or choose another topic.</p><ul><li>Clear filters</li></ul><p><a href=\"/contact#counselling\">Ask a counsellor</a></p>"
+    }
+  ]
+}

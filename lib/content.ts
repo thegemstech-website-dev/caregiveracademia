@@ -58,6 +58,8 @@ const readPage = cache(async (slug: string): Promise<Source | undefined> => {
     return blockSectionIds(b)
       .map((id) => found.get(id))
       .filter(isTextSection)
+      // "(page text)" sections fill a designed page's fixed spots (lib/copy.ts).
+      .filter((s) => !/\(page text\)\s*$/i.test(String(s?.name ?? "")))
       .map((s) => sectionHtml(s!));
   });
   const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);

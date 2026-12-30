@@ -7,7 +7,8 @@ import { Breadcrumb, Label } from "@/components/ui";
 import { ShareBar } from "@/components/share";
 import { words } from "@/lib/rich";
 import { designedCategories, getCmsPost, getInventory } from "@/lib/blocks";
-import { meta } from "@/lib/meta";
+import { absolute, meta, origin } from "@/lib/meta";
+import { JsonLd, breadcrumbs, provider } from "@/components/json-ld";
 import { getService } from "@/lib/services";
 
 /** Posts whose category has no designed page of its own. */
@@ -28,16 +29,56 @@ async function load(slug: string) {
   if (!post.href.startsWith("/posts/")) permanentRedirect(post.href);
   return post;
 }
+/** The CMS SEO description, else the excerpt, else the opening of the text. */
+const describe = (post: Awaited<ReturnType<typeof load>>) =>
+  [post.seoDesc, post.excerpt, words(post.nodes)].find((t) => t && t.trim().length >= 50) ||
+  post.seoDesc ||
+  post.excerpt ||
+  post.title;
 export async function generateMetadata({ params }: Props) {
   const post = await load((await params).slug);
-  return meta(post.href, post.seoTitle, post.seoDesc || post.title, post.image || undefined);
+  return meta(post.href, post.seoTitle || post.title, describe(post), post.image || undefined, {
+    type: "article",
+    modified: post.updatedAt,
+  });
 }
 export default async function Page({ params }: Props) {
   const post = await load((await params).slug);
   const date = new Date(post.date);
   const minutes = Math.max(1, Math.round(words(post.nodes).split(" ").length / 200));
+  const url = origin + post.href.replace(/\/?$/, "/");
+  const team = post.category?.slug === "team";
+  const structured = [
+    team
+      ? {
+          "@type": "Person",
+          "@id": url + "#person",
+          name: post.title,
+          description: describe(post),
+          url,
+          ...(post.image && { image: absolute(post.image) }),
+          worksFor: provider,
+        }
+      : {
+          "@type": "Article",
+          headline: post.title,
+          description: describe(post),
+          url,
+          mainEntityOfPage: url,
+          ...(post.image && { image: absolute(post.image) }),
+          ...(!isNaN(+date) && { datePublished: post.date }),
+          ...(post.updatedAt && { dateModified: post.updatedAt }),
+          author: provider,
+          publisher: provider,
+        },
+    breadcrumbs([
+      ...(post.category ? [{ name: post.category.name, path: "/category/" + post.category.slug }] : []),
+      { name: post.title, path: post.href },
+    ]),
+  ];
   return (
     <>
+      <JsonLd data={structured} />
       <section className="cms-hero is-post">
         <div className="wrap cms-post-head">
           {post.category && (
@@ -69,7 +110,7 @@ export default async function Page({ params }: Props) {
       <article className="wrap section cms-post">
         {post.image && (
           <figure className="cms-figure is-cover">
-            <Photo src={post.image} alt="" priority sizes="(min-width: 900px) 860px, 100vw" />
+            <Photo src={post.image} alt={post.title} priority sizes="(min-width: 900px) 860px, 100vw" />
           </figure>
         )}
         <div className="cms-post-layout">

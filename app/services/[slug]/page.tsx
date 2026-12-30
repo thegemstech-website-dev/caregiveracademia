@@ -5,19 +5,34 @@ import { Label, SweepTitle } from "@/components/ui";
 import { Photo } from "@/components/photo";
 import { getService } from "@/lib/account/session";
 import { priceText } from "@/lib/account/types";
-import { meta } from "@/lib/meta";
+import { meta, origin, absolute } from "@/lib/meta";
+import { JsonLd, breadcrumbs, provider } from "@/components/json-ld";
+import type { Service, ServiceCategory } from "@/lib/account/types";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
 
+/** The CMS post's SEO description, or a plain sentence about the service and where it is given. */
+const summary = (s: Service, c: ServiceCategory) =>
+  s.seoDesc ||
+  (s.description.length >= 90
+    ? s.description
+    : [
+        s.description,
+        `${s.name} at home in Butwal, Nepal, from our ${c.name.toLowerCase()} team.`,
+        s.clinical ? "Given by licensed nursing staff." : "",
+        "Book online and we confirm and assign a caregiver.",
+      ]
+        .filter(Boolean)
+        .join(" "));
+
 export async function generateMetadata({ params }: Props) {
   const found = await getService((await params).slug);
   if (!found) return {};
-  return meta(
-    "/services/" + found.service.slug,
-    found.service.name,
-    found.service.description || found.service.name + ", " + found.category.name + ". Book online in Butwal.",
-  );
+  const { service: s, category: c } = found;
+  return meta("/services/" + s.slug, s.seoTitle || s.name + " in Butwal", summary(s, c), s.image || undefined, {
+    modified: s.updatedAt,
+  });
 }
 
 export default async function Page({ params }: Props) {
@@ -25,8 +40,34 @@ export default async function Page({ params }: Props) {
   if (!found) notFound();
   const { service: s, category: c } = found;
   const others = c.services.filter((x) => x.slug !== s.slug).slice(0, 6);
+  const url = origin + "/services/" + s.slug + "/";
+  const structured = [
+    {
+      "@type": "Service",
+      "@id": url + "#service",
+      name: s.name,
+      ...(s.nameNe && { alternateName: s.nameNe }),
+      serviceType: c.name,
+      description: summary(s, c),
+      url,
+      ...(s.image && { image: absolute(s.image) }),
+      provider,
+      areaServed: [
+        { "@type": "City", name: "Butwal" },
+        { "@type": "Country", name: "Nepal" },
+      ],
+      ...(s.price != null && {
+        offers: { "@type": "Offer", price: s.price, priceCurrency: "NPR", url },
+      }),
+    },
+    breadcrumbs([
+      { name: "Care services", path: "/services" },
+      { name: s.name, path: "/services/" + s.slug },
+    ]),
+  ];
   return (
     <>
+      <JsonLd data={structured} />
       <section className="cms-hero svc-hero">
         <div className="wrap cms-hero-grid">
           <div>

@@ -17,11 +17,12 @@ export class ApiError extends Error {
   }
 }
 
-/** One call to the customer API. Never cached: answers are per customer. */
+/** One call to the customer API. Never cached: answers are per customer. FormData goes as multipart. */
 export async function api<T>(
   path: string,
   { method = "GET", token, body }: { method?: string; token?: string; body?: unknown } = {},
 ): Promise<T> {
+  const multipart = body instanceof FormData;
   if (!base) throw new ApiError(503, "Online booking is not available yet.");
   let response: Response;
   try {
@@ -30,11 +31,11 @@ export async function api<T>(
       cache: "no-store",
       headers: {
         Accept: "application/json",
-        ...(body !== undefined && { "Content-Type": "application/json" }),
+        ...(body !== undefined && !multipart && { "Content-Type": "application/json" }),
         ...(token && { Authorization: "Bearer " + token }),
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(15000),
+      body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
+      signal: AbortSignal.timeout(multipart ? 120000 : 15000),
     });
   } catch {
     throw new ApiError(503, "We could not reach the booking system. Please try again shortly.");

@@ -12,6 +12,7 @@ import { Planner } from "@/components/planner";
 import { More, Rich } from "@/components/rich";
 import { getSite } from "@/lib/content";
 import { need, pageMeta } from "@/lib/meta";
+import { getText, vars } from "@/lib/copy";
 import { items, lead } from "@/lib/rich";
 import { PageExtras } from "@/components/extras";
 
@@ -22,53 +23,59 @@ const npr = (n: number) => "NPR " + n.toLocaleString("en-US");
 
 /** Sections in order: training hours, included, extra costs, questions. */
 export default async function Fees() {
-  const [page, { ask, courses, year }] = await Promise.all([need("fees"), getSite()]);
+  const [page, { ask, courses, year }, t] = await Promise.all([need("fees"), getSite(), getText("fees")]);
+  const hero = t("hero");
+  const range = t("fee range");
+  const paying = t("paying");
+  const [includedLabel = "", extraLabel = ""] = t("notes").list;
+  const values = { courses: courses.length, year };
   const [hours, included, extra, questions, ...more] = page.sections;
   const fees = courses.flatMap((c) => c.fee).filter((n) => n > 0);
   const low = fees.length ? Math.min(...fees) : 0;
   const high = fees.length ? Math.max(...fees) : 0;
   const notes = [
-    { s: included, label: "Included", Icon: CircleCheck },
-    { s: extra, label: "Before you pay", Icon: Receipt },
+    { s: included, label: includedLabel, Icon: CircleCheck },
+    { s: extra, label: extraLabel, Icon: Receipt },
   ];
   return (
     <>
       <section className="fee-hero">
         <div className="wrap fee-hero-grid">
           <div>
-            <Label>Training costs</Label>
+            {hero.title ? <Label>{hero.title}</Label> : null}
             <h1>{page.title}</h1>
             <div className="fee-lead">
               <Rich nodes={page.lead} />
             </div>
-            <ul className="about-facts">
-              <li>
-                <BookOpen size={16} aria-hidden />
-                {courses.length} courses
-              </li>
-              <li>
-                <CalendarCheck size={16} aria-hidden />
-                {year} published fees
-              </li>
-              <li>
-                <Wallet size={16} aria-hidden />
-                Prices in NPR
-              </li>
-            </ul>
+            {hero.list.length ? (
+              <ul className="about-facts">
+                {hero.list.map((fact, i) => {
+                  const Icon = [BookOpen, CalendarCheck, Wallet][i % 3];
+                  return (
+                    <li key={i}>
+                      <Icon size={16} aria-hidden />
+                      {vars(fact, values)}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
           </div>
           {high > 0 && (
             <aside className="fee-range">
               <span className="fee-range-icon">
                 <Wallet size={22} aria-hidden />
               </span>
-              <small>Course fees range from</small>
+              {range.title ? <small>{range.title}</small> : null}
               <strong>{npr(low)}</strong>
-              <small>to</small>
+              {range.text ? <small>{range.text}</small> : null}
               <strong>{npr(high)}</strong>
-              <Action href={ask(undefined, "Fees")} className="fee-range-ask">
-                <MessageCircle size={17} />
-                Confirm your batch fee
-              </Action>
+              {range.tag ? (
+                <Action href={ask(undefined, "Fees")} className="fee-range-ask">
+                  <MessageCircle size={17} />
+                  {range.tag}
+                </Action>
+              ) : null}
             </aside>
           )}
         </div>
@@ -106,18 +113,20 @@ export default async function Fees() {
         )}
       </section>
 
-      <Planner />
+      <Planner text={t("planner")} />
 
       {questions && (
         <section className="wrap section two-col payment fee-questions">
           <div>
-            <Label>Paying for your course</Label>
+            {paying.title ? <Label>{paying.title}</Label> : null}
             <h2>{questions.title}</h2>
             <Rich nodes={lead(questions.body)} />
-            <Action className="fee-questions-ask" href={ask(undefined, "Instalments")}>
-              <MessageCircle size={17} />
-              Ask about instalments
-            </Action>
+            {paying.tag ? (
+              <Action className="fee-questions-ask" href={ask(undefined, "Instalments")}>
+                <MessageCircle size={17} />
+                {paying.tag}
+              </Action>
+            ) : null}
           </div>
           <Disclosures items={items(questions.body)} />
         </section>

@@ -6,7 +6,8 @@ import { Label, SweepTitle } from "@/components/ui";
 import { Photo } from "@/components/photo";
 import { ShareBar } from "@/components/share";
 import { dataPages, getCmsPage, getInventory } from "@/lib/blocks";
-import { meta } from "@/lib/meta";
+import { absolute, meta, origin } from "@/lib/meta";
+import { JsonLd, breadcrumbs } from "@/components/json-ld";
 
 /**
  * Any page published in the CMS that has no designed page of its own. Folders
@@ -36,16 +37,35 @@ async function load(slug: string) {
 }
 export async function generateMetadata({ params }: Props) {
   const page = await load((await params).slug);
-  return meta("/" + page.slug, page.seoTitle, page.seoDesc || page.title, page.image || undefined);
+  return meta("/" + page.slug, page.seoTitle || page.title, page.seoDesc || page.title, page.image || undefined, {
+    modified: page.updated || undefined,
+  });
 }
 export default async function Page({ params }: Props) {
   const page = await load((await params).slug);
+  const url = origin + "/" + page.slug + "/";
+  const structured = [
+    {
+      "@type": "WebPage",
+      "@id": url + "#page",
+      url,
+      name: page.seoTitle || page.title,
+      ...(page.seoDesc && { description: page.seoDesc }),
+      ...(page.image && { primaryImageOfPage: absolute(page.image) }),
+      ...(page.updated && { dateModified: page.updated }),
+      isPartOf: { "@id": origin + "/#website" },
+      about: { "@id": origin + "/#institute" },
+      inLanguage: "en",
+    },
+    breadcrumbs([{ name: page.title, path: "/" + page.slug }]),
+  ];
   return (
     <>
+      <JsonLd data={structured} />
       <section className="cms-hero">
         <div className="wrap cms-hero-grid">
           <div>
-            <Label>{page.categories[0]?.name || "Butwal campus"}</Label>
+            <Label>{page.categories[0]?.name || "Butwal, Nepal"}</Label>
             <h1>
               <SweepTitle>{page.title}</SweepTitle>
             </h1>
@@ -54,7 +74,7 @@ export default async function Page({ params }: Props) {
           </div>
           {page.image && (
             <div className="cms-hero-photo">
-              <Photo src={page.image} alt="" priority sizes="(min-width: 900px) 480px, 100vw" />
+              <Photo src={page.image} alt={page.title} priority sizes="(min-width: 900px) 480px, 100vw" />
             </div>
           )}
         </div>

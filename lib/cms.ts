@@ -1,8 +1,15 @@
 import "server-only";
 import { cmsSite } from "./cms-address";
+import { preview } from "./flags";
 
 /** Without a website number the site shows the wording in the content folder. */
 export const connected = !!cmsSite;
+/**
+ * Draft preview: on a preview or development build only, a CMS token in
+ * CMS_PREVIEW_TOKEN lets the site show unpublished pages and posts for review.
+ * A production build never sends it.
+ */
+const draftToken = preview ? process.env.CMS_PREVIEW_TOKEN?.trim() || "" : "";
 /** Seconds before a visit makes the site look for CMS changes again. */
 const refresh = Number(process.env.CMS_REFRESH_SECONDS) || 30;
 
@@ -18,6 +25,7 @@ async function get<T>(path: string): Promise<T> {
     try {
       const response = await fetch(url, {
         next: { revalidate: refresh },
+        ...(draftToken && { headers: { Authorization: "Bearer " + draftToken } }),
         signal: AbortSignal.timeout(15000),
       });
       if (response.ok) return (await response.json()).data as T;
@@ -36,6 +44,9 @@ export type CmsSettings = {
   phoneNumber?: string | null;
   address?: string | null;
   logoUrl?: string | null;
+  /** Site-wide SEO settings from the CMS (Theme & Layout → SEO). */
+  seo?: Record<string, unknown> | null;
+  socialLinks?: Record<string, unknown> | null;
 };
 export type CmsMenuItem = {
   id: number;

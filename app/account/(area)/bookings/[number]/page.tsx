@@ -2,14 +2,22 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CheckCircle2, UserRound } from "lucide-react";
 import { CancelBooking } from "@/components/account/forms";
+import { BookingDocuments } from "@/components/account/booking-documents";
 import { myBooking } from "@/lib/account/session";
-import { priceText, scheduleLabel, statusLabel, statusTone, unitLabel } from "@/lib/account/types";
+import {
+  documentsOpen,
+  priceText,
+  scheduleLabel,
+  statusLabel,
+  statusTone,
+  unitLabel,
+} from "@/lib/account/types";
 
 export const metadata = { title: "Booking" };
-type Props = { params: Promise<{ number: string }>; searchParams: Promise<{ new?: string }> };
+type Props = { params: Promise<{ number: string }>; searchParams: Promise<{ new?: string; docs?: string }> };
 
 export default async function Page({ params, searchParams }: Props) {
-  const [{ number }, { new: fresh }] = await Promise.all([params, searchParams]);
+  const [{ number }, { new: fresh, docs: failedDocs }] = await Promise.all([params, searchParams]);
   // Only the signed-in customer's own booking comes back; anything else is "not found".
   const b = await myBooking(decodeURIComponent(number));
   if (!b) notFound();
@@ -21,7 +29,14 @@ export default async function Page({ params, searchParams }: Props) {
       {fresh && (
         <p className="acct-alert is-ok" role="status">
           <CheckCircle2 size={18} aria-hidden />
-          Thank you. Your booking is received and pending confirmation.
+          Thank you. Your booking is received and pending confirmation. You can add or check the
+          patient&apos;s documents below.
+        </p>
+      )}
+      {failedDocs && /^\d+$/.test(failedDocs) && (
+        <p className="acct-alert is-error" role="alert">
+          {failedDocs === "1" ? "One document" : failedDocs + " documents"} could not be uploaded. Please add{" "}
+          {failedDocs === "1" ? "it" : "them"} again under Patient documents.
         </p>
       )}
       <div className="acct-head">
@@ -75,6 +90,9 @@ export default async function Page({ params, searchParams }: Props) {
           </div>
         )}
       </dl>
+      {b.documents && (
+        <BookingDocuments number={b.number} documents={b.documents} open={documentsOpen(b.status)} />
+      )}
       <h2 className="acct-sub">History</h2>
       <ol className="acct-history">
         {b.history.map((h, i) => (

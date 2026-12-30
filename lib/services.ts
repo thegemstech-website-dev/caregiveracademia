@@ -51,7 +51,14 @@ export const getServices = cache(async (): Promise<ServiceCategory[]> => {
       const services = await Promise.all(
         list.map(async (p, i): Promise<Service> => {
           const post = (await cmsPost(p.slug).catch(() => undefined)) as
-            | { content?: string; excerpt?: string; featuredImage?: string }
+            | {
+                content?: string;
+                excerpt?: string;
+                featuredImage?: string;
+                seoTitle?: string | null;
+                seoDesc?: string | null;
+                updatedAt?: string;
+              }
             | undefined;
           const d = details(post?.content || "");
           return {
@@ -68,6 +75,9 @@ export const getServices = cache(async (): Promise<ServiceCategory[]> => {
             qualification: d.qualification,
             clinical: d.clinical,
             order: i,
+            seoTitle: post?.seoTitle || "",
+            seoDesc: post?.seoDesc || "",
+            updatedAt: post?.updatedAt,
           };
         }),
       );

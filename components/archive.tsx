@@ -5,7 +5,9 @@ import { ChevronLeft, ChevronRight, FolderOpen, Hash, Newspaper } from "lucide-r
 import { Label, SweepTitle } from "./ui";
 import { ShareBar } from "./share";
 import { getArchive, getInventory } from "@/lib/blocks";
-import { meta } from "@/lib/meta";
+import { meta, origin } from "@/lib/meta";
+import { getSite } from "@/lib/content";
+import { JsonLd, breadcrumbs } from "./json-ld";
 
 /** Category and tag pages: every published post filed under one term. */
 type Kind = "category" | "tag";
@@ -27,20 +29,51 @@ async function load(kind: Kind, slug: string, page = 1) {
 }
 const pageHref = (kind: Kind, slug: string, page: number) =>
   "/" + kind + "/" + slug + "/" + (page > 1 ? "?page=" + page : "");
+/** "Courses: A, B, C and 3 more, from <name> in Butwal, Nepal." Built from what is filed here. */
+async function describe(kind: Kind, slug: string, page: number) {
+  const [{ term, posts, total }, { branch }] = await Promise.all([load(kind, slug, page), getSite()]);
+  const names = posts.slice(0, 3).map((p) => p.title);
+  const rest = total - names.length;
+  const list = names.join(", ") + (rest > 0 ? ` and ${rest} more` : "");
+  return {
+    term,
+    text: names.length
+      ? `${term.name}: ${list}, from ${branch.name} in Butwal, Nepal.`
+      : `${term.name} at ${branch.name} in Butwal, Nepal.`,
+  };
+}
 export async function archiveMeta(kind: Kind, slug: string, page = 1) {
-  const { term, total } = await load(kind, slug, page);
-  return meta(
-    pageHref(kind, term.slug, page),
-    term.name + (page > 1 ? " – page " + page : ""),
-    total + (total === 1 ? " article" : " articles") + " filed under " + term.name +
-      " at National Aged Care and Research Consultant Pvt. Ltd.",
-  );
+  const [{ term, text }, { total }] = await Promise.all([describe(kind, slug, page), load(kind, slug, page)]);
+  // An empty listing is a thin page: keep it out of search results until something is filed there.
+  return meta(pageHref(kind, term.slug, page), term.name + (page > 1 ? " – page " + page : ""), text, undefined, {
+    noindex: total === 0,
+  });
 }
 export async function Archive({ kind, slug, page = 1 }: { kind: Kind; slug: string; page?: number }) {
   const { term, posts, total, pages } = await load(kind, slug, page);
   const Icon = kind === "tag" ? Hash : FolderOpen;
+  const href = pageHref(kind, term.slug, page);
+  const structured = [
+    {
+      "@type": "CollectionPage",
+      name: term.name,
+      url: origin + href.replace(/\/?$/, "/"),
+      isPartOf: { "@id": origin + "/#website" },
+      mainEntity: {
+        "@type": "ItemList",
+        itemListElement: posts.map((p, i) => ({
+          "@type": "ListItem",
+          position: (page - 1) * posts.length + i + 1,
+          url: origin + p.href.replace(/\/?$/, "/"),
+          name: p.title,
+        })),
+      },
+    },
+    breadcrumbs([{ name: term.name, path: "/" + kind + "/" + term.slug }]),
+  ];
   return (
     <>
+      <JsonLd data={structured} />
       <section className="cms-hero is-archive">
         <div className="wrap cms-hero-grid">
           <div>
