@@ -28,7 +28,7 @@ Set these in the build and hosting environment or in a local `.env.local` file. 
 | NEXT_PUBLIC_CMS_WEBSITE_ID | none | This site's number in the CMS. Without it the site shows the wording in `content/` |
 | NEXT_PUBLIC_CMS_API_URL | https://api.thegemstech.com/api | CMS address |
 | CMS_REFRESH_SECONDS | 30 | Seconds before a visit makes the site check the CMS again. That visitor still gets the saved page at once, and the next visit shows the change |
-| NEXT_PUBLIC_SITE_URL | https://butwal.caregiveracademia.com | Origin for canonical links, social images, structured data and sitemap |
+| NEXT_PUBLIC_SITE_URL | https://nationalagedcare.com.np | Origin for canonical links, social images, structured data and sitemap |
 | NEXT_PUBLIC_PREVIEW | false | Set to true for a private review build that asks search engines to stay away |
 | NEXT_PUBLIC_PUBLISH_GUIDE | false | Shows the draft guide when no CMS is connected |
 

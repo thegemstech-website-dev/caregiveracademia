@@ -4,7 +4,7 @@ import { getPage, getSite, type PageContent } from "./content";
 import { preview } from "./flags";
 
 export const origin = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://butwal.caregiveracademia.com"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://nationalagedcare.com.np"
 ).replace(/\/$/, "");
 export const absolute = (src: string) =>
   src.startsWith("/") ? origin + src : src;
