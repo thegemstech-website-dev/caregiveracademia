@@ -66,9 +66,18 @@ const suits: Record<string, Record<string, number>> = {
   patients: { cna: 5, "psw-canada": 1, "aged-care": 1 },
   anyone: { "caregiving-level-iv": 4, "aged-care": 1, cna: 1 },
 };
+/** Question wording from the CMS spot "Course matcher": a Heading 3 per question, a bullet per answer, in this order. */
+export type Wording = { title: string; options: string[] }[];
+
 /** Only offers a destination while its course is published. */
-export const questionsFor = (courses: Course[]) =>
-  questions.map((q) =>
+export const questionsFor = (courses: Course[], wording: Wording = []) =>
+  questions
+    .map((q, i) => ({
+      ...q,
+      title: wording[i]?.title || q.title,
+      options: q.options.map((o, j) => ({ ...o, name: wording[i]?.options[j] || o.name })),
+    }))
+    .map((q) =>
     q.id === "where"
       ? {
           ...q,

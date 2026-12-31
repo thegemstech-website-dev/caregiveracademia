@@ -1,0 +1,152 @@
+{
+  "_note": "Keyword landing pages, loaded into the CMS as draft pages by scripts/seed-landing.mjs. After that, edit them in the CMS (Pages). Category blocks list live services or courses, so names, hours and fees stay current.",
+  "pages": [
+    {
+      "slug": "home-care-service-butwal",
+      "keyword": "Home Care Service in Butwal",
+      "title": "Home Care Service in Butwal",
+      "seoTitle": "Home Care Service in Butwal | Caregivers at Home",
+      "seoDesc": "Book home care in Butwal for an older parent, a patient or a new mother: hourly, daytime, night-time, 24-hour or live-in caregivers. Prices on request.",
+      "blocks": [
+        {
+          "type": "rich_editor",
+          "html": "<p>When someone at home needs help every day, a caregiver from our Butwal team can come to you. We help with personal care, meals, moving safely around the house and company through the day, so the person you care for can stay where they feel at home.</p><h2>Care at home, planned around your family</h2><p>You choose how much help you need. Every booking starts with one of these schedules:</p><ul><li><strong>Hourly</strong>: a few hours of help at a time</li><li><strong>Daytime</strong> or <strong>night-time</strong>: care through the day or through the night</li><li><strong>24-hour</strong>: round-the-clock care in shifts</li><li><strong>Live-in</strong>: a caregiver who stays at home</li><li><strong>Short-term</strong>, <strong>long-term</strong> or <strong>respite</strong>: from a few days to ongoing care, or a break for the family carer</li></ul>"
+        },
+        { "type": "category", "category": "personal-and-daily-living-care", "label": "Daily living care at home" },
+        { "type": "category", "category": "elderly-and-senior-care", "label": "Care for older family members" },
+        {
+          "type": "rich_editor",
+          "html": "<h2>How booking home care works</h2><ol><li>Choose a service, a schedule and a start date.</li><li>Tell us about the person who needs care and the address.</li><li>Our team confirms the booking and the price, then assigns a caregiver.</li><li>Follow the booking and its status in your account.</li></ol><h2>Questions families ask</h2><h3>How much does home care cost in Butwal?</h3><p>Prices depend on the service and the schedule, so they are given on request. Our team confirms the price with you before the booking is confirmed.</p><h3>Can I book care for my parents?</h3><p>Yes. Most bookings are made by a son or daughter for a parent. You will be asked for the patient's details and the citizenship documents of their father and mother.</p><h3>Do you give nursing care at home too?</h3><p>Yes. Clinical services such as wound care, catheter care or injections are only given by staff with a verified licence. See <a href=\"/home-nursing-service-butwal/\">home nursing service in Butwal</a>.</p>"
+        },
+        { "type": "button", "text": "Book home care", "url": "/account/book/" },
+        { "type": "button", "text": "See all care services", "url": "/services/", "style": "secondary" },
+        {
+          "type": "rich_editor",
+          "html": "<h2>Related care in Butwal</h2><ul><li><a href=\"/home-nursing-service-butwal/\">Home nursing service in Butwal</a></li><li><a href=\"/patient-attendant-service-butwal/\">Patient attendant service in Butwal</a></li><li><a href=\"/elderly-care-service-nepal/\">Elderly care service in Nepal</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "slug": "home-nursing-service-butwal",
+      "keyword": "Home Nursing Service Butwal",
+      "title": "Home Nursing Service in Butwal",
+      "seoTitle": "Home Nursing Service in Butwal | Nursing Care at Home",
+      "seoDesc": "Home nursing in Butwal by staff with a verified licence: medication, wound and dressing care, catheter care, vital signs and post-operative nursing.",
+      "blocks": [
+        {
+          "type": "rich_editor",
+          "html": "<p>Some care at home needs a nurse's hands. Our home nursing services in Butwal cover the clinical tasks that follow a hospital stay, an operation or a long illness, given at home so the patient can rest in familiar surroundings.</p><h2>Given only by licensed staff</h2><p>Every clinical service is assigned only to staff whose licence our team has verified. The booking system will not assign a clinical service to anyone else.</p>"
+        },
+        { "type": "category", "category": "home-nursing-and-clinical-care", "label": "Home nursing and clinical care" },
+        {
+          "type": "rich_editor",
+          "html": "<h2>Questions about home nursing</h2><h3>Which nursing tasks can you do at home?</h3><p>Skilled nursing care, medication management, wound and dressing care, catheter care, vital signs monitoring, injections and clinical procedures, and post-operative nursing. Each one is listed above with its details.</p><h3>Can nursing care continue after discharge from hospital?</h3><p>Yes. See our <a href=\"/patient-attendant-service-butwal/\">patient attendant and hospital-to-home services</a> for help with discharge and the first days at home.</p><h3>How is the price decided?</h3><p>Prices are given on request, because they depend on the care needed and the schedule. We confirm the price before the booking is confirmed.</p>"
+        },
+        { "type": "button", "text": "Book home nursing", "url": "/account/book/" },
+        { "type": "button", "text": "Home care service in Butwal", "url": "/home-care-service-butwal/", "style": "secondary" }
+      ]
+    },
+    {
+      "slug": "patient-attendant-service-butwal",
+      "keyword": "Patient Attendant Service Butwal",
+      "title": "Patient Attendant Service in Butwal",
+      "seoTitle": "Patient Attendant Service in Butwal | Hospital and Home",
+      "seoDesc": "A patient attendant in Butwal for hospital stays, bedside help, discharge and the move home, plus company at doctor and hospital appointments.",
+      "blocks": [
+        {
+          "type": "rich_editor",
+          "html": "<p>A hospital stay is hard on the whole family. A patient attendant from our Butwal team can stay at the bedside, help with daily needs, keep you informed and support the move back home when the patient is discharged.</p><h2>From the hospital bed to home</h2><p>Book an attendant for the hospital stay only, or continue with care at home after discharge. Schedules can be daytime, night-time or 24-hour.</p>"
+        },
+        { "type": "category", "category": "hospital-and-transitional-care", "label": "Hospital and transitional care" },
+        {
+          "type": "rich_editor",
+          "html": "<h2>Questions about patient attendants</h2><h3>Can an attendant stay at night in the hospital?</h3><p>Yes. Choose a night-time or 24-hour schedule when you book.</p><h3>Can the same team help after discharge?</h3><p>Yes. Hospital-to-home transition, discharge care planning and follow-up care are part of this service area. For nursing tasks at home, see <a href=\"/home-nursing-service-butwal/\">home nursing service in Butwal</a>.</p>"
+        },
+        { "type": "button", "text": "Book a patient attendant", "url": "/account/book/" },
+        { "type": "button", "text": "See all care services", "url": "/services/", "style": "secondary" }
+      ]
+    },
+    {
+      "slug": "elderly-care-service-nepal",
+      "keyword": "Elderly Care Service in Nepal",
+      "title": "Elderly Care Service in Nepal",
+      "seoTitle": "Elderly Care Service in Nepal | Care at Home from Butwal",
+      "seoDesc": "Elderly care at home from our team in Butwal, Nepal: daily help, dementia, Alzheimer's and Parkinson's care, mobility support and companionship.",
+      "blocks": [
+        {
+          "type": "rich_editor",
+          "html": "<p>Many families in Nepal look after an older parent while working, studying or living abroad. Our elderly care service, run from Butwal, gives older people help with daily life at home and gives their families peace of mind.</p><h2>Care that fits the person</h2><p>From a few hours of company each week to live-in care, every booking is planned around the needs of the person you care for, including memory conditions such as dementia and Alzheimer's.</p>"
+        },
+        { "type": "category", "category": "elderly-and-senior-care", "label": "Elderly and senior care" },
+        { "type": "category", "category": "companion-and-emotional-support", "label": "Companionship and emotional support" },
+        {
+          "type": "rich_editor",
+          "html": "<h2>Questions about elderly care</h2><h3>Where do you provide elderly care?</h3><p>Our team is based in Kalikanagar, Butwal. Ask us about care in your area when you book.</p><h3>I live abroad. Can I book care for my parents?</h3><p>Yes. You can book online, follow the booking in your account and see which caregiver is assigned.</p><h3>Is there care for long illnesses or the end of life?</h3><p>Yes. See palliative and chronic care in our <a href=\"/services/\">care services</a>.</p>"
+        },
+        { "type": "button", "text": "Book elderly care", "url": "/account/book/" },
+        { "type": "button", "text": "Aged care in Nepal", "url": "/aged-care-nepal/", "style": "secondary" }
+      ]
+    },
+    {
+      "slug": "aged-care-nepal",
+      "keyword": "Aged Care in Nepal",
+      "title": "Aged Care in Nepal",
+      "seoTitle": "Aged Care in Nepal | Training and Care at Home",
+      "seoDesc": "Aged care in Nepal from Butwal: get care at home for an older family member, or train for a career in aged care, in Nepal or abroad.",
+      "blocks": [
+        {
+          "type": "rich_editor",
+          "html": "<p>Aged care is the care of older people who need help with daily life, health or memory. From our campus in Butwal we work on both sides of it: we provide care at home for older people, and we train the caregivers who give that care in Nepal and abroad.</p><h2>Need care for an older family member?</h2><p>Book elderly care at home, from a few hours a week to live-in care. Read more about our <a href=\"/elderly-care-service-nepal/\">elderly care service in Nepal</a>.</p>"
+        },
+        { "type": "category", "category": "elderly-and-senior-care", "label": "Aged care services at home" },
+        {
+          "type": "rich_editor",
+          "html": "<h2>Want to work in aged care?</h2><p>Our caregiver courses teach practical aged care skills, with courses prepared for work in Nepal and for countries such as Israel, Japan and Canada. Compare <a href=\"/fees/\">course fees</a> or read about <a href=\"/caregiver-training-butwal/\">caregiver training in Butwal</a>.</p>"
+        },
+        { "type": "category", "category": "courses", "label": "Aged care and caregiver courses" },
+        { "type": "button", "text": "Book aged care", "url": "/account/book/" },
+        { "type": "button", "text": "Compare courses", "url": "/courses/", "style": "secondary" }
+      ]
+    },
+    {
+      "slug": "caregiver-training-butwal",
+      "keyword": "Caregiver Training in Butwal; Best Caregiver Training in Butwal",
+      "title": "Caregiver Training in Butwal",
+      "seoTitle": "Caregiver Training in Butwal | Practical Courses",
+      "seoDesc": "Caregiver training at our campus in Kalikanagar, Butwal: practical classes, published fees, free counselling and certificates employers can verify online.",
+      "blocks": [
+        {
+          "type": "rich_editor",
+          "html": "<p>Our caregiver training takes place at our campus on Mahadev Path, Kalikanagar, Butwal. Classes are hands-on: students practise the care they will give, from personal care and safe moving to looking after older people and patients.</p><h2>How to choose caregiver training in Butwal</h2><p>The best course for you depends on where you want to work. Before you enrol anywhere, check:</p><ul><li><strong>Practical hours</strong>: how much of the course is hands-on practice</li><li><strong>Published fees</strong>: see ours on the <a href=\"/fees/\">fees page</a></li><li><strong>The right course for your destination</strong>: Nepal, Israel, Japan or Canada</li><li><strong>A certificate that can be checked</strong>: employers can <a href=\"/verify-certificate/\">verify our certificates online</a></li></ul>"
+        },
+        { "type": "category", "category": "courses", "label": "Caregiver courses in Butwal" },
+        {
+          "type": "rich_editor",
+          "html": "<h2>Questions about caregiver training</h2><h3>Where are classes held?</h3><p>At our campus on Mahadev Path, Kalikanagar, Butwal. See <a href=\"/campus/\">the campus</a> for directions and opening hours.</p><h3>How do I apply?</h3><p>Create an account and apply online for your course. Admissions will call you to confirm your place, batch and fee. See <a href=\"/admissions/\">admissions</a>.</p><h3>Not sure which course fits?</h3><p>Talk to our team for free counselling on the <a href=\"/contact/\">contact page</a>.</p>"
+        },
+        { "type": "button", "text": "Compare courses", "url": "/courses/" },
+        { "type": "button", "text": "Apply online", "url": "/account/apply/", "style": "secondary" }
+      ]
+    },
+    {
+      "slug": "caregiver-course-nepal",
+      "keyword": "Caregiver Course in Nepal",
+      "title": "Caregiver Course in Nepal",
+      "seoTitle": "Caregiver Course in Nepal | For Work in Nepal or Abroad",
+      "seoDesc": "Compare caregiver courses in Nepal: diplomas in caregiving and aged care, CNA, and courses prepared for work in Israel, Japan and Canada.",
+      "blocks": [
+        {
+          "type": "rich_editor",
+          "html": "<p>A caregiver course in Nepal is the first step to a caring career at home or abroad. Students come to our Butwal campus to train for jobs in Nepal and for work in countries that need caregivers.</p><h2>Two kinds of caregiver course</h2><p><strong>General caregiving courses</strong>, such as the caregiving and aged care diplomas and the Certified Nursing Assistant course, build the core skills of caring for older people and patients.</p><p><strong>Destination courses</strong> prepare you for a particular country, with the care skills and language that work there needs: Israel, Japan and Canada.</p>"
+        },
+        { "type": "category", "category": "courses", "label": "All caregiver courses" },
+        {
+          "type": "rich_editor",
+          "html": "<h2>Before you choose a course</h2><ul><li>Compare training hours and <a href=\"/fees/\">fees</a> side by side on the <a href=\"/courses/\">courses page</a>.</li><li>Read the <a href=\"/faq/\">frequently asked questions</a>.</li><li>Ask about <a href=\"/job-placement/\">job placement</a> after training.</li></ul><p>Training happens at our campus in Butwal. Read about <a href=\"/caregiver-training-butwal/\">caregiver training in Butwal</a>.</p>"
+        },
+        { "type": "button", "text": "Compare courses", "url": "/courses/" },
+        { "type": "button", "text": "Apply online", "url": "/account/apply/", "style": "secondary" }
+      ]
+    }
+  ]
+}

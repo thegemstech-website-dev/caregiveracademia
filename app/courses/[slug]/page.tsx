@@ -1,4 +1,5 @@
 import { ApplyCta } from "@/components/account/apply-cta";
+import { JsonLd, breadcrumbs } from "@/components/json-ld";
 import { notFound } from "next/navigation";
 import {
   ArrowRight,
@@ -87,7 +88,6 @@ export default async function Course({ params }: Props) {
   const notes = steps.flatMap((s) => s.body.slice(1));
   const points = steps.map((s) => ({ ...s, body: s.body.slice(0, 1) }));
   const structured = {
-    "@context": "https://schema.org",
     "@type": "Course",
     name: c.title,
     description: c.intro,
@@ -104,12 +104,27 @@ export default async function Course({ params }: Props) {
       ...(c.hours && { courseWorkload: "PT" + c.hours + "H" }),
       location: branch.address,
     },
+    ...(c.fee.length > 0 && {
+      offers: {
+        "@type": "Offer",
+        category: "Paid",
+        price: Math.min(...c.fee),
+        priceCurrency: "NPR",
+        url: origin + detail(c) + "/",
+      },
+    }),
+    inLanguage: "en",
   };
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structured) }}
+      <JsonLd
+        data={[
+          structured,
+          breadcrumbs([
+            { name: "Courses", path: "/courses" },
+            { name: c.short || c.title, path: detail(c) },
+          ]),
+        ]}
       />
       <section className="course-hero">
         <div className="wrap">

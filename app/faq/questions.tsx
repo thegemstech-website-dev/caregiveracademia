@@ -19,9 +19,9 @@ import {
 import { Action, Label } from "@/components/ui";
 import { Rich } from "@/components/rich";
 import { words, type Item } from "@/lib/rich";
+import { vars, type Block, type Part } from "@/lib/text";
 
 type Group = { category: string; rows: (Item & { id: string })[] };
-const ALL = "All topics";
 
 /** An icon for a topic, picked from its name so new CMS topics still get one. */
 function topicIcon(name: string) {
@@ -37,16 +37,24 @@ function topicIcon(name: string) {
 }
 
 export default function Questions({
-  label,
+  text,
+  help,
+  none,
   title,
   lead,
   groups,
 }: {
-  label: string;
+  text: Block;
+  help: Part;
+  none: Part;
   title: string;
   lead?: ReactNode;
   groups: Group[];
 }) {
+  const w = text.list;
+  const ALL = w[0] ?? "";
+  const count = (n: number, one?: string, many?: string) =>
+    vars((n === 1 ? one : many) ?? "", { n: String(n) });
   const [q, search] = useState(""),
     [cat, filter] = useState(ALL);
   const needle = q.trim().toLowerCase();
@@ -93,15 +101,15 @@ export default function Questions({
     <>
       <section className="faq-hero">
         <div className="wrap faq-hero-inner">
-          <Label>{label}</Label>
+          {text.title && <Label>{text.title}</Label>}
           <h1>{title}</h1>
           {lead && <div className="faq-lead">{lead}</div>}
           <label className="faq-searchbar">
             <Search size={20} aria-hidden />
             <input
               type="search"
-              aria-label="Search questions"
-              placeholder="Search questions, like fees or certificates"
+              aria-label={w[1]}
+              placeholder={w[1]}
               value={q}
               onChange={(e) => search(e.target.value)}
             />
@@ -113,8 +121,11 @@ export default function Questions({
           </label>
           <p className="faq-count" aria-live="polite">
             {needle || cat !== ALL
-              ? `${matches} ${matches === 1 ? "question" : "questions"} found`
-              : `${total} questions in ${groups.length} topics`}
+              ? count(matches, w[3], w[4])
+              : vars(w[2] ?? "", {
+                  total: String(total),
+                  topics: String(groups.length),
+                })}
           </p>
         </div>
       </section>
@@ -138,18 +149,22 @@ export default function Questions({
               </button>
             ))}
           </nav>
-          <div className="faq-help">
-            <span className="faq-help-icon">
-              <MessageCircle size={20} aria-hidden />
-            </span>
-            <div>
-              <strong>Still have a question?</strong>
-              <p>Our admissions team is happy to help, in person or by phone.</p>
-              <Action href="/contact#counselling" className="link">
-                Talk to admissions <ArrowRight size={16} />
-              </Action>
+          {help.title && (
+            <div className="faq-help">
+              <span className="faq-help-icon">
+                <MessageCircle size={20} aria-hidden />
+              </span>
+              <div>
+                <strong>{help.title}</strong>
+                {help.text && <p>{help.text}</p>}
+                {help.links.map((l) => (
+                  <Action key={l.href} href={l.href} className="link">
+                    {l.label} <ArrowRight size={16} />
+                  </Action>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </aside>
 
         <div className="faq-groups">
@@ -163,7 +178,7 @@ export default function Questions({
                   </span>
                   <h2>{g.category}</h2>
                   <span className="faq-group-count">
-                    {g.rows.length} {g.rows.length === 1 ? "question" : "questions"}
+                    {count(g.rows.length, w[5], w[6])}
                   </span>
                 </header>
                 <div className="questions">
@@ -194,15 +209,19 @@ export default function Questions({
               <span className="faq-group-icon">
                 <Search size={20} aria-hidden />
               </span>
-              <h2>No questions found</h2>
-              <p>Try a shorter search or choose another topic.</p>
+              {none.title && <h2>{none.title}</h2>}
+              {none.text && <p>{none.text}</p>}
               <div className="faq-empty-actions">
-                <button type="button" className="btn outline" onClick={reset}>
-                  Clear filters
-                </button>
-                <Action href="/contact#counselling" className="btn">
-                  Ask a counsellor
-                </Action>
+                {none.list[0] && (
+                  <button type="button" className="btn outline" onClick={reset}>
+                    {none.list[0]}
+                  </button>
+                )}
+                {none.links.map((l) => (
+                  <Action key={l.href} href={l.href} className="btn">
+                    {l.label}
+                  </Action>
+                ))}
               </div>
             </div>
           )}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPage, getSite, type PageContent } from "./content";
 import { preview } from "./flags";
+import { fitDescription, fitTitle, getSeo } from "./seo";
 
 export const origin = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://nationalagedcare.com.np"
@@ -13,26 +14,38 @@ export async function meta(
   path: string,
   title: string,
   description: string,
-  photo = "/cover.jpg",
+  photo?: string,
+  extra: { type?: "website" | "article"; modified?: string; noindex?: boolean } = {},
 ): Promise<Metadata> {
-  const { name } = (await getSite()).branch;
+  const [{ name }, seo] = await Promise.all([getSite().then((s) => s.branch), getSeo()]);
   const url = origin + path + (path === "/" ? "" : "/");
-  const label = title + " | " + name;
-  const images = [absolute(photo)];
+  const label = fitTitle(title, name);
+  const summary = fitDescription(description || seo.metaDescription);
+  const images = [absolute(photo || seo.ogImage || "/cover.jpg")];
+  const index = !preview && seo.indexSite && !extra.noindex;
   return {
     title: label,
-    description,
+    description: summary,
+    ...(seo.keywords.length && { keywords: seo.keywords }),
     alternates: { canonical: url },
-    robots: { index: !preview, follow: !preview },
+    robots: { index, follow: !preview && seo.followLinks },
     openGraph: {
       title: label,
-      description,
+      description: summary,
       url,
       siteName: name,
-      type: "website",
+      type: extra.type || "website",
+      locale: seo.locale || "en_US",
       images,
+      ...(extra.modified && { modifiedTime: extra.modified }),
     },
-    twitter: { card: "summary_large_image", title: label, description, images },
+    twitter: {
+      card: "summary_large_image",
+      title: label,
+      description: summary,
+      images,
+      ...(seo.twitterHandle && { site: seo.twitterHandle }),
+    },
   };
 }
 /** The page for this address, or the "page not found" screen. */

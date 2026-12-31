@@ -16,11 +16,14 @@ import { Header, MobileActions } from "@/components/navigation";
 import { Action } from "@/components/ui";
 import { Rich } from "@/components/rich";
 import { SiteProvider } from "@/components/site";
+import { getSpots } from "@/lib/copy";
 import { OpenNow } from "@/components/open-now";
 import { getSiteData } from "@/lib/content";
 import { readHours, schemaHours } from "@/lib/hours";
 import { type FooterBlock, type FooterLink, type SiteData } from "@/lib/site";
+import type { Metadata } from "next";
 import { origin } from "@/lib/meta";
+import { getSeo } from "@/lib/seo";
 
 const photos = "https://res.cloudinary.com";
 
@@ -50,14 +53,14 @@ function soft(text: string) {
     </>
   );
 }
-function FootBlock({ block, first }: { block: FooterBlock; first: boolean }) {
+function FootBlock({ block, first, tag }: { block: FooterBlock; first: boolean; tag?: string }) {
   switch (block.kind) {
     case "logo":
       return (
         <div className="foot-brand">
           <Link href="/" className="brand" aria-label={block.alt + " home"}>
             <img src={block.src} width={1470} height={420} alt={block.alt} />
-            <span>Butwal</span>
+            {tag ? <span>{tag}</span> : null}
           </Link>
           {first && <OpenNow />}
         </div>
@@ -181,7 +184,7 @@ function Footer({ data }: { data: SiteData }) {
           {columns.map((col, i) => (
             <div key={i} className={col.some((b) => b.kind === "logo") ? "foot-about" : undefined}>
               {col.map((b, n) => (
-                <FootBlock key={n} block={b} first={n === 0} />
+                <FootBlock key={n} block={b} first={n === 0} tag={data.shared?.["header"]?.title} />
               ))}
             </div>
           ))}
@@ -223,17 +226,32 @@ function Footer({ data }: { data: SiteData }) {
     </footer>
   );
 }
+/** Defaults for every page; each page sets its own title, description and canonical link. */
+export async function generateMetadata(): Promise<Metadata> {
+  const [{ branch }, seo] = await Promise.all([getSiteData(), getSeo()]);
+  return {
+    metadataBase: new URL(origin),
+    applicationName: branch.name,
+    ...(seo.metaDescription && { description: seo.metaDescription }),
+    verification: {
+      ...(seo.googleSiteVerification && { google: seo.googleSiteVerification }),
+      ...(seo.bingSiteVerification && { other: { "msvalidate.01": seo.bingSiteVerification } }),
+    },
+    formatDetection: { telephone: false },
+  };
+}
 export default async function Layout({ children }: { children: ReactNode }) {
-  const data = await getSiteData();
+  const [site0, seo, shared] = await Promise.all([getSiteData(), getSeo(), getSpots("site-details")]);
+  const data = { ...site0, shared };
   // Course photos come from another address. Open that connection early.
   if (data.courses.some((c) => c.image.startsWith(photos))) preconnect(photos);
   const { branch } = data;
   const week = readHours(branch.hours);
   const org = {
-    "@context": "https://schema.org",
     "@type": ["EducationalOrganization", "LocalBusiness"],
     "@id": origin + "/#institute",
-    name: branch.name,
+    name: seo.organizationName || branch.name,
+    ...((seo.aiSummary || seo.metaDescription) && { description: seo.aiSummary || seo.metaDescription }),
     url: origin,
     logo: branch.logo.startsWith("/") ? origin + branch.logo : branch.logo,
     image: origin + "/cover.jpg",
@@ -251,13 +269,34 @@ export default async function Layout({ children }: { children: ReactNode }) {
       addressCountry: "NP",
     },
     ...(week && { openingHours: schemaHours(week) }),
+    areaServed: [
+      { "@type": "City", name: "Butwal" },
+      { "@type": "AdministrativeArea", name: "Rupandehi" },
+      { "@type": "Country", name: "Nepal" },
+    ],
+    ...(seo.sameAs.length && { sameAs: seo.sameAs }),
     contactPoint: [
+      {
+        "@type": "ContactPoint",
+        telephone: branch.admissions,
+        contactType: "Admissions",
+        areaServed: "NP",
+      },
       {
         "@type": "ContactPoint",
         telephone: branch.support,
         contactType: "Student support",
+        areaServed: "NP",
       },
     ],
+  };
+  const site = {
+    "@type": "WebSite",
+    "@id": origin + "/#website",
+    url: origin,
+    name: branch.name,
+    publisher: { "@id": origin + "/#institute" },
+    inLanguage: "en",
   };
   return (
     <html lang="en" data-scroll-behavior="smooth">
@@ -273,7 +312,9 @@ export default async function Layout({ children }: { children: ReactNode }) {
         </SiteProvider>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(org) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [org, site] }).replace(/</g, "\\u003c"),
+          }}
         />
       </body>
     </html>

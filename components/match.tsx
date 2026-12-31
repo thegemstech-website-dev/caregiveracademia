@@ -17,15 +17,15 @@ import {
 import { Action } from "./ui";
 import { Photo, sizesOf } from "./photo";
 import { comparison, detail, price, time } from "@/lib/courses";
-import { explain, match, questionsFor, type Answers } from "@/lib/match";
+import { explain, match, questionsFor, type Answers, type Wording } from "@/lib/match";
 import { useSite } from "./site";
 
 const resultSizes = "(min-width: 900px) 420px, 92vw";
 const blank: Answers = { who: "", where: "", school: "", budget: "" };
 
-export function Matcher() {
+export function Matcher({ wording, note }: { wording?: Wording; note?: string }) {
   const { courses } = useSite();
-  const questions = questionsFor(courses);
+  const questions = questionsFor(courses, wording);
   const [step, go] = useState(0);
   const [back, turn] = useState(false);
   const [answers, set] = useState(blank);
@@ -114,7 +114,7 @@ export function Matcher() {
               </div>
               <p className="fine matcher-note">
                 <Lock size={14} aria-hidden />
-                Your answers stay on this page. Nothing is saved or sent.
+                {note}
               </p>
             </div>
           )}

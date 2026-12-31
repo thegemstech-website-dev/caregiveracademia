@@ -50,6 +50,10 @@ export type Service = {
   qualification: string;
   clinical: boolean;
   order: number;
+  /** SEO title and description set on the post in the CMS, if any. */
+  seoTitle?: string;
+  seoDesc?: string;
+  updatedAt?: string;
 };
 export type ServiceCategory = {
   id: number;
@@ -69,6 +73,18 @@ export type Customer = {
   phone: string;
   address: string;
 };
+/** A named document (photo or PDF) for the person who needs care. */
+export type BookingDocument = {
+  id: number;
+  name: string;
+  url: string;
+  kind: "image" | "pdf";
+  size: number;
+  uploadedBy: string;
+  createdAt: string;
+};
+export const MAX_BOOKING_DOCUMENTS = 10;
+
 export type Booking = {
   number: string;
   service: { slug: string; name: string };
@@ -84,7 +100,14 @@ export type Booking = {
   history: { status: string; at: string; by?: string }[];
   staffName: string | null;
   createdAt: string;
+  /** Named documents for the person who needs care. Older CMS versions leave this out. */
+  documents?: BookingDocument[];
 };
+
+/** Documents can be changed until the booking is closed. */
+export const documentsOpen = (status: string) => !["COMPLETED", "CANCELLED", "REJECTED"].includes(status);
+export const MAX_DOCUMENT_MB = 10;
+export const documentTypes = ".pdf,.jpg,.jpeg,.png,.webp,.heic,application/pdf,image/jpeg,image/png,image/webp,image/heic";
 
 /** A course application: the account applies, admissions accepts it, and the student enrols. */
 export type CourseApplication = {
@@ -108,3 +131,9 @@ export const studentStatuses = {
 export type StudentStatus = keyof typeof studentStatuses;
 export const studentStatus = (s: string) =>
   studentStatuses[s as StudentStatus] || { label: s, tone: "wait", note: "" };
+
+/** Today's date in Nepal (YYYY-MM-DD), the same in the browser and on the server. */
+export const todayInNepal = () =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kathmandu", year: "numeric", month: "2-digit", day: "2-digit" }).format(
+    new Date(),
+  );

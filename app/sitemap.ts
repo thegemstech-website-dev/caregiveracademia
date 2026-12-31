@@ -1,7 +1,7 @@
 import { getGuides, getPage, getSite } from "@/lib/content";
 import { detail } from "@/lib/courses";
 import { origin } from "@/lib/meta";
-import { dataPages, designedCategories, getInventory } from "@/lib/blocks";
+import { dataPages, designedCategories, getArchive, getInventory } from "@/lib/blocks";
 import { getServices } from "@/lib/services";
 export const dynamic = "force-static";
 export const revalidate = 1800;
@@ -9,6 +9,10 @@ const pages =
   "courses admissions contact about campus faq fees privacy terms job-placement education-consultant".split(
     " ",
   );
+async function filled(kind: "category" | "tag", terms: { slug: string }[]) {
+  const found = await Promise.all(terms.map((t) => getArchive(kind, t.slug).catch(() => undefined)));
+  return terms.filter((_, i) => (found[i]?.total ?? 0) > 0).map((t) => "/" + kind + "/" + t.slug);
+}
 export default async function sitemap() {
   const [{ courses }, guides, services, inventory, ...found] = await Promise.all([
     getSite(),
@@ -27,8 +31,9 @@ export default async function sitemap() {
     ...inventory.posts
       .filter((p) => !designedCategories.has(p.category?.slug || "") && !serviceSlugs.has(p.slug))
       .map((p) => p.href),
-    ...inventory.categories.map((c) => "/category/" + c.slug),
-    ...inventory.tags.map((t) => "/tag/" + t.slug),
+    // Only listings with something in them: an empty one is a thin page.
+    ...(await filled("category", inventory.categories)),
+    ...(await filled("tag", inventory.tags)),
   ];
   const paths = [
     "",
@@ -40,5 +45,12 @@ export default async function sitemap() {
     ...(serviceSlugs.size ? ["/services", ...[...serviceSlugs].map((s) => "/services/" + s)] : []),
     ...cms,
   ];
-  return paths.map((path) => ({ url: origin + path + "/" }));
+  // Services carry the date they last changed in the CMS.
+  const changed = new Map(
+    services.flatMap((c) => c.services).map((x) => ["/services/" + x.slug, x.updatedAt] as const),
+  );
+  return [...new Set(paths)].map((path) => {
+    const modified = changed.get(path);
+    return { url: origin + path + "/", ...(modified && { lastModified: new Date(modified) }) };
+  });
 }

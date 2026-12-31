@@ -167,6 +167,11 @@ function NavIcon({ name }: { name: string }) {
 }
 
 export function Header() {
+  const { shared } = useSite();
+  // CMS spots on the Site details page: "Header" (logo tag, then the bullets:
+  // menu label, Sign in, its hint, Logout) and "Phone menu card".
+  const menuLabel = shared?.["header"]?.list[0] ?? "";
+  const card = shared?.["phone menu card"];
   const drawer = useRef<HTMLDialogElement>(null);
   const close = () => drawer.current?.close();
   const [scrolled, setScrolled] = useState(false);
@@ -211,26 +216,24 @@ export function Header() {
             </div>
             <div className="drawer-body">
               <HeaderProfile mobile onNavigate={close} />
-              <p className="drawer-label">Menu</p>
+              {menuLabel ? <p className="drawer-label">{menuLabel}</p> : null}
               <Links close={close} mobile />
             </div>
-            <div className="drawer-foot">
-              <div className="drawer-card">
-                <p className="drawer-card-title">Not sure which course fits?</p>
-                <p className="drawer-card-text">
-                  Talk to our counsellor in Butwal, free of charge.
-                </p>
-                <Link
-                  onClick={close}
-                  className="btn"
-                  href="/contact#counselling"
-                >
-                  <MessageCircle size={18} />
-                  Free counselling
-                  <ArrowRight size={17} />
-                </Link>
+            {card?.title ? (
+              <div className="drawer-foot">
+                <div className="drawer-card">
+                  <p className="drawer-card-title">{card.title}</p>
+                  {card.text ? <p className="drawer-card-text">{card.text}</p> : null}
+                  {card.links.map((l) => (
+                    <Link key={l.href} onClick={close} className="btn" href={l.href}>
+                      <MessageCircle size={18} />
+                      {l.label}
+                      <ArrowRight size={17} />
+                    </Link>
+                  ))}
+                </div>
               </div>
-            </div>
+            ) : null}
           </div>
         </dialog>
       </div>
@@ -241,8 +244,10 @@ export function MobileActions() {
   const route = usePathname();
   const path = route.replace(/\/$/, "") || "/";
   const [visible, setVisible] = useState(false);
-  const { bySlug, ask } = useSite();
+  const { bySlug, ask, shared } = useSite();
   const course = bySlug(path.split("/")[2]);
+  // Button wording from the CMS spot "Site details · Mobile buttons".
+  const [chat = "", applyLabel = ""] = shared?.["mobile buttons"]?.list ?? [];
   useEffect(() => {
     const update = () => {
       const intro = document.querySelector("[data-intro]");
@@ -269,10 +274,10 @@ export function MobileActions() {
         <span className="bottom-icon" aria-hidden>
           <MessageCircle size={16} />
         </span>
-        WhatsApp
+        {chat}
       </Action>
       <Action className="btn" href={apply(course)}>
-        Apply in Butwal
+        {applyLabel}
         <span className="bottom-icon" aria-hidden>
           <ArrowRight size={16} />
         </span>

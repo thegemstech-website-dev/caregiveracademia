@@ -13,6 +13,7 @@ import { CmsForm } from "@/components/cms-form";
 import { Photo } from "@/components/photo";
 import { More, Rich } from "@/components/rich";
 import { getSite } from "@/lib/content";
+import { getText, phonesIn } from "@/lib/copy";
 import { getPageForm } from "@/lib/blocks";
 import { need, pageMeta } from "@/lib/meta";
 import { tel } from "@/lib/site";
@@ -24,39 +25,52 @@ export const generateMetadata = () =>
  * form is the form placed on the Contact page in the CMS.
  */
 export default async function Page() {
-  const [page, { branch, ask }, form] = await Promise.all([
+  const [page, { branch, ask }, form, t] = await Promise.all([
     need("contact"),
     getSite(),
     getPageForm("contact"),
+    getText("contact"),
   ]);
   const [admissions, support, counsellor, ...more] = page.sections;
+  const hero = t("hero");
+  const badge = t("hero badge");
+  const email = t("email card");
+  const counsel = t("counselling");
+  const formText = t("message form");
+  // Phone numbers are call links in the CMS sections themselves.
+  const admit = phonesIn(admissions?.body || []);
+  const help = phonesIn(support?.body || []);
   return (
     <>
       <section className="contact-hero" data-intro>
         <div className="wrap contact-hero-grid">
           <div>
-            <Label>Contact us</Label>
+            {hero.title ? <Label>{hero.title}</Label> : null}
             <h1>{page.title}</h1>
             <div className="contact-lead">
               <Rich nodes={page.lead} />
             </div>
           </div>
-          <div className="contact-hero-photo">
-            <Photo
-              src="/images/advice-760.webp"
-              alt=""
-              priority
-              className="corner"
-              sizes="(min-width: 900px) 520px, 92vw"
-            />
-            <a href="#counselling" className="contact-hero-badge">
-              <span>
-                <Sparkles size={18} aria-hidden />
-              </span>
-              <strong>Free counselling</strong>
-              <small>Send us a message below</small>
-            </a>
-          </div>
+          {hero.photo ? (
+            <div className="contact-hero-photo">
+              <Photo
+                src={hero.photo.src}
+                alt={hero.photo.alt}
+                priority
+                className="corner"
+                sizes="(min-width: 900px) 520px, 92vw"
+              />
+              {badge.title ? (
+                <a href="#counselling" className="contact-hero-badge">
+                  <span>
+                    <Sparkles size={18} aria-hidden />
+                  </span>
+                  <strong>{badge.title}</strong>
+                  {badge.text ? <small>{badge.text}</small> : null}
+                </a>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </section>
 
@@ -65,13 +79,15 @@ export default async function Page() {
           <span className="contact-way-icon">
             <Phone size={20} aria-hidden />
           </span>
-          <h2>{admissions?.title || "Admissions"}</h2>
-          <Rich nodes={admissions?.body || []} />
+          <h2>{admissions?.title}</h2>
+          <Rich nodes={admit.rest} />
           <div className="contact-way-actions">
-            <Action href={tel(branch.admissions)} className="contact-pill">
-              <Phone size={16} />
-              {branch.admissions}
-            </Action>
+            {(admit.phones.length ? admit.phones : [{ label: branch.admissions, href: tel(branch.admissions) }]).map((p) => (
+              <Action key={p.href} href={p.href} label={"Call admissions " + p.label} className="contact-pill">
+                <Phone size={16} />
+                {p.label}
+              </Action>
+            ))}
             <Action href={ask()} className="contact-pill is-green">
               <MessageCircle size={16} />
               WhatsApp
@@ -82,25 +98,23 @@ export default async function Page() {
           <span className="contact-way-icon is-green">
             <Headset size={20} aria-hidden />
           </span>
-          <h2>{support?.title || "Current student support"}</h2>
-          <Rich nodes={support?.body || []} />
+          <h2>{support?.title}</h2>
+          <Rich nodes={help.rest} />
           <div className="contact-way-actions">
-            <Action
-              href={tel(branch.support)}
-              label={"Call current student support " + branch.support}
-              className="contact-pill"
-            >
-              <Phone size={16} />
-              {branch.support}
-            </Action>
+            {(help.phones.length ? help.phones : [{ label: branch.support, href: tel(branch.support) }]).map((p) => (
+              <Action key={p.href} href={p.href} label={"Call student support " + p.label} className="contact-pill">
+                <Phone size={16} />
+                {p.label}
+              </Action>
+            ))}
           </div>
         </article>
         <article className="contact-way">
           <span className="contact-way-icon is-sky">
             <Mail size={20} aria-hidden />
           </span>
-          <h2>Email</h2>
-          <p>Write to us any time. We reply during opening hours.</p>
+          <h2>{email.title}</h2>
+          {email.text ? <p>{email.text}</p> : null}
           <div className="contact-way-actions">
             <Action href={"mailto:" + branch.email} className="contact-pill is-email">
               <Mail size={16} />
@@ -113,29 +127,30 @@ export default async function Page() {
       <section className="contact-counsel" id="counselling">
         <div className="wrap contact-counsel-grid">
           <div className="contact-counsel-copy">
-            <Label>Free counselling</Label>
-            <h2>{counsellor?.title || "Ask a counsellor"}</h2>
+            {counsel.title ? <Label>{counsel.title}</Label> : null}
+            <h2>{counsellor?.title}</h2>
             <div className="mt-4">
               <Rich nodes={counsellor?.body || []} />
             </div>
-            <ul className="contact-steps">
-              <li>
-                <span>1</span>Tell us a little about yourself.
-              </li>
-              <li>
-                <span>2</span>Admissions calls or messages you back.
-              </li>
-              <li>
-                <span>3</span>Pick a course that fits you.
-              </li>
-            </ul>
-            <Action href="/courses" className="link">
-              Browse courses first <ArrowRight size={16} />
-            </Action>
+            {counsel.list.length ? (
+              <ul className="contact-steps">
+                {counsel.list.map((step, i) => (
+                  <li key={i}>
+                    <span>{i + 1}</span>
+                    {step}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {counsel.links.map((l) => (
+              <Action key={l.href} href={l.href} className="link">
+                {l.label} <ArrowRight size={16} />
+              </Action>
+            ))}
           </div>
           <div className="contact-form-card">
-            <h3>Send us a message</h3>
-            <p className="fine">Fields marked * are needed.</p>
+            {formText.title ? <h3>{formText.title}</h3> : null}
+            {formText.text ? <p className="fine">{formText.text}</p> : null}
             {form ? (
               <Suspense fallback={null}>
                 <CmsForm form={form} />

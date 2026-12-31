@@ -13,6 +13,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { logout } from "@/app/account/actions";
+import { useSite } from "@/components/site";
 
 type Me = { name: string; email: string } | null;
 
@@ -35,6 +36,7 @@ const initials = (name: string) =>
 /** Signed out: a "Sign in" pill. Signed in: the customer's avatar and menu. */
 export function HeaderProfile({ mobile, onNavigate }: { mobile?: boolean; onNavigate?: () => void }) {
   const path = usePathname();
+  const header = useSite().shared?.["header"];
   const [me, setMe] = useState<Me | undefined>(undefined);
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -66,6 +68,8 @@ export function HeaderProfile({ mobile, onNavigate }: { mobile?: boolean; onNavi
     };
   }, [open]);
 
+  // Wording from the CMS spot "Site details · Header": bullets 2-4.
+  const [, signIn = "", signInHint = "", logoutLabel = ""] = header?.list ?? [];
   if (me === undefined) return <span className={mobile ? "hp-drawer hp-wait" : "hp hp-wait"} aria-hidden />;
 
   if (!me) {
@@ -74,12 +78,12 @@ export function HeaderProfile({ mobile, onNavigate }: { mobile?: boolean; onNavi
         href={"/account/login/?next=" + encodeURIComponent(path)}
         className={mobile ? "hp-drawer hp-signin" : "hp hp-signin"}
         onClick={onNavigate}
-        title="Sign in to your account"
+        title={signInHint}
       >
         <span className="hp-signin-icon" aria-hidden>
           <LogIn size={16} />
         </span>
-        <span className="hp-signin-text">Sign in</span>
+        <span className="hp-signin-text">{signIn}</span>
       </Link>
     );
   }
@@ -104,7 +108,7 @@ export function HeaderProfile({ mobile, onNavigate }: { mobile?: boolean; onNavi
       <form action={logout}>
         <button type="submit" className="hp-item hp-logout">
           <LogOut size={17} aria-hidden />
-          Logout
+          {logoutLabel}
         </button>
       </form>
     </>

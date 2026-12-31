@@ -1,7 +1,7 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, LogOut } from "lucide-react";
+import { ArrowRight, CheckCircle2, Eye, EyeOff, LogOut } from "lucide-react";
 import {
   cancelBooking,
   changePassword,
@@ -47,9 +47,49 @@ export function Field({
       </label>
       {rows ? (
         <textarea id={id} name={name} rows={rows} defaultValue={value} />
+      ) : type === "password" ? (
+        <Secret id={id} name={name} required={required} auto={auto} />
       ) : (
         <input id={id} name={name} type={type} defaultValue={value} required={required} autoComplete={auto} />
       )}
+    </div>
+  );
+}
+
+/** A password box with an eye button that shows or hides what was typed. */
+function Secret({
+  id,
+  name,
+  required,
+  auto,
+}: {
+  id: string;
+  name: string;
+  required?: boolean;
+  auto?: string;
+}) {
+  const [shown, show] = useState(false);
+  return (
+    <div className="pw-field">
+      <input
+        id={id}
+        name={name}
+        type={shown ? "text" : "password"}
+        required={required}
+        autoComplete={auto}
+        autoCapitalize="none"
+        spellCheck={false}
+      />
+      <button
+        type="button"
+        className="pw-eye"
+        aria-label={shown ? "Hide password" : "Show password"}
+        aria-pressed={shown}
+        aria-controls={id}
+        onClick={() => show((v) => !v)}
+      >
+        {shown ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+      </button>
     </div>
   );
 }

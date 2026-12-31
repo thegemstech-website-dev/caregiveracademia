@@ -11,6 +11,7 @@ import { Trainer, Label } from "@/components/ui";
 import { More, Rich } from "@/components/rich";
 import { Photo } from "@/components/photo";
 import { getSite, getTeamInCmsOrder } from "@/lib/content";
+import { getText, vars } from "@/lib/copy";
 import { need, pageMeta } from "@/lib/meta";
 import { PageExtras } from "@/components/extras";
 
@@ -20,11 +21,16 @@ export const generateMetadata = async () =>
 const briefIcons = [MapPin, Award, BookOpen, Sparkles];
 
 export default async function About() {
-  const [page, { courses }, team] = await Promise.all([
+  const [page, { courses }, team, t] = await Promise.all([
     need("about"),
     getSite(),
     getTeamInCmsOrder(),
+    getText("about"),
   ]);
+  const hero = t("hero");
+  const crew = t("team");
+  const values = { courses: courses.length, team: team.length };
+  const [mainPhoto, smallPhoto] = hero.photos;
   const brief = page.sections.slice(0, 2);
   const [first, ...people] = team;
   return (
@@ -32,72 +38,67 @@ export default async function About() {
       <section className="about-hero">
         <div className="wrap about-hero-grid">
           <div className="about-hero-copy">
-            <Label>About us</Label>
+            {hero.title ? <Label>{hero.title}</Label> : null}
             <h1>{page.title}</h1>
             <div className="about-lead">
               <Rich nodes={page.lead} />
             </div>
-            <ul className="about-facts">
-              <li>
-                <MapPin size={16} aria-hidden />
-                Kalikanagar, Butwal
-              </li>
-              <li>
-                <BookOpen size={16} aria-hidden />
-                {courses.length} courses
-              </li>
-              {team.length > 0 && (
-                <li>
-                  <Users size={16} aria-hidden />
-                  {team.length} people on the team
-                </li>
-              )}
-            </ul>
+            {hero.list.length ? (
+              <ul className="about-facts">
+                {hero.list.map((fact, i) => {
+                  const Icon = [MapPin, BookOpen, Users][i % 3];
+                  return (
+                    <li key={i}>
+                      <Icon size={16} aria-hidden />
+                      {vars(fact, values)}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
           </div>
-          <div className="about-collage" aria-hidden>
-            <Photo
-              src="/images/students-760.webp"
-              alt=""
-              className="about-collage-main"
-              sizes="(min-width: 900px) 40vw, 90vw"
-              priority
-            />
-            <Photo
-              src="/images/practical-400.webp"
-              alt=""
-              className="about-collage-small"
-              sizes="220px"
-            />
-          </div>
+          {mainPhoto ? (
+            <div className="about-collage">
+              <Photo
+                src={mainPhoto.src}
+                alt={mainPhoto.alt}
+                className="about-collage-main"
+                sizes="(min-width: 900px) 40vw, 90vw"
+                priority
+              />
+              {smallPhoto ? (
+                <Photo src={smallPhoto.src} alt={smallPhoto.alt} className="about-collage-small" sizes="220px" />
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </section>
 
       <section className="about-team" id="people">
         <div className="wrap">
           <div className="about-team-head">
-            <Label>Our team</Label>
-            <h2>The people you will meet</h2>
+            {crew.title ? <Label>{crew.title}</Label> : null}
+            {crew.heading ? <h2>{crew.heading}</h2> : null}
           </div>
           <div className="home-trainer about-lead-card">
-            <Trainer full person={first} />
+            <Trainer full person={first} label={crew.tag} profile={crew.links[0]?.label} />
           </div>
           {people.length > 0 && (
             <div className="about-people">
-              {people.map((t) => (
-                <article key={t.slug} className="about-person">
-                  <Photo src={t.image} alt={t.name} sizes="140px" />
+              {people.map((p) => (
+                <article key={p.slug} className="about-person">
+                  <Photo src={p.image} alt={p.name} sizes="140px" />
                   <div>
                     <h3>
-                      <Link href={"/posts/" + t.slug + "/"}>{t.name}</Link>
+                      <Link href={"/posts/" + p.slug + "/"}>{p.name}</Link>
                     </h3>
-                    {t.role && <span className="about-role">{t.role}</span>}
-                    <Rich nodes={t.bio} />
-                    <Link
-                      className="about-profile"
-                      href={"/posts/" + t.slug + "/"}
-                    >
-                      View profile <ArrowRight size={15} />
-                    </Link>
+                    {p.role && <span className="about-role">{p.role}</span>}
+                    <Rich nodes={p.bio} />
+                    {crew.links[0] ? (
+                      <Link className="about-profile" href={"/posts/" + p.slug + "/"}>
+                        {crew.links[0].label} <ArrowRight size={15} />
+                      </Link>
+                    ) : null}
                   </div>
                 </article>
               ))}

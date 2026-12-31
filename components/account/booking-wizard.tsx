@@ -1,12 +1,16 @@
 "use client";
 import { useActionState, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, FileText, Paperclip, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { createBooking, type FormState } from "@/app/account/actions";
 import { SearchSelect } from "@/components/cms-form";
 import {
+  documentTypes,
+  MAX_BOOKING_DOCUMENTS,
+  MAX_DOCUMENT_MB,
   durationUnits,
   priceText,
   scheduleTypes,
+  todayInNepal,
   scheduleLabel,
   unitLabel,
   type ServiceCategory,
@@ -14,6 +18,12 @@ import {
 
 const steps = ["Service", "Schedule", "Dates", "Patient & address", "Notes", "Confirm"];
 type Values = Record<string, string>;
+type Doc = { key: number; name: string; file?: File };
+const okType = /\.(pdf|jpe?g|png|webp|heic)$/i;
+// Everything is sent with the booking in one request; keep it under the server's limit.
+const MAX_TOTAL_MB = 20;
+const size = (bytes: number) =>
+  bytes >= 1024 * 1024 ? (bytes / 1024 / 1024).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB";
 
 export function BookingWizard({
   categories,
@@ -25,7 +35,7 @@ export function BookingWizard({
   defaults: { name: string; phone: string; address: string };
 }) {
   const [state, act, pending] = useActionState<FormState, FormData>(createBooking, {});
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayInNepal();
   const [step, setStep] = useState(0);
   const [v, setV] = useState<Values>(() => ({
     service: initial || "",
@@ -45,6 +55,19 @@ export function BookingWizard({
     ...state.values,
   }));
   const [problem, setProblem] = useState("");
+  const [docs, setDocs] = useState<Doc[]>([{ key: 1, name: "" }]);
+  const editDoc = (key: number, change: Partial<Doc>) =>
+    setDocs((list) => list.map((d) => (d.key === key ? { ...d, ...change } : d)));
+  const pickFile = (key: number, file: File | undefined) => {
+    setProblem("");
+    if (!file) return editDoc(key, { file: undefined });
+    if (!okType.test(file.name)) return setProblem("Choose a photo (JPG, PNG, WEBP, HEIC) or a PDF.");
+    if (file.size > MAX_DOCUMENT_MB * 1024 * 1024)
+      return setProblem(`Each document must be ${MAX_DOCUMENT_MB} MB or smaller.`);
+    const name = docs.find((d) => d.key === key)?.name;
+    editDoc(key, { file, ...(!name && { name: file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ") }) });
+  };
+  const ready = docs.filter((d) => d.file);
   const set = (name: string) => (e: { target: { value: string } }) =>
     setV((old) => ({ ...old, [name]: e.target.value }));
 
@@ -69,6 +92,11 @@ export function BookingWizard({
     if (at === 3) {
       if (!v.patientName.trim()) return "Enter the patient's name.";
       if (!v.addressLine.trim() || !v.city.trim()) return "Enter the address and city where care is needed.";
+      if (docs.some((d) => d.file && !d.name.trim())) return "Give each document a name.";
+      if (docs.some((d) => !d.file && d.name.trim())) return "Choose a file for each named document, or remove it.";
+      const total = ready.reduce((n, d) => n + (d.file?.size ?? 0), 0);
+      if (total > MAX_TOTAL_MB * 1024 * 1024)
+        return `Documents can add up to ${MAX_TOTAL_MB} MB here. Add the rest on the booking page after you confirm.`;
     }
     return "";
   };
@@ -85,7 +113,17 @@ export function BookingWizard({
   const error = problem || (step === 5 ? state.error : "");
 
   return (
-    <form action={act} className="cms-form acct-form acct-wizard" noValidate>
+    <form
+      action={(form) => {
+        for (const d of ready) {
+          form.append("docName", d.name.trim());
+          form.append("docFile", d.file!, d.file!.name);
+        }
+        return act(form);
+      }}
+      className="cms-form acct-form acct-wizard"
+      noValidate
+    >
       {Object.entries(v).map(([k, value]) => (
         <input key={k} type="hidden" name={k} value={value} />
       ))}
@@ -240,6 +278,84 @@ export function BookingWizard({
                 <input id="acct-phone" type="tel" value={v.contactPhone} onChange={set("contactPhone")} />
               </div>
             </div>
+
+            <section className="bdocs" aria-labelledby="bdocs-title">
+              <div className="bdocs-head">
+                <span className="bdocs-icon" aria-hidden>
+                  <Paperclip size={18} />
+                </span>
+                <div>
+                  <h3 id="bdocs-title">
+                    Patient documents <span className="cms-form-optional">optional</span>
+                  </h3>
+                  <p>
+                    Add any papers that help us care well, such as a medical report, prescription or ID. Give
+                    each one a name. Photos or PDF, up to {MAX_DOCUMENT_MB} MB each.
+                  </p>
+                </div>
+              </div>
+              <ul className="bdocs-list">
+                {docs.map((d, i) => (
+                  <li key={d.key} className={"bdoc-row" + (d.file ? " has-file" : "")}>
+                    <div className="cms-form-field">
+                      <label htmlFor={"bdoc-name-" + d.key}>Document name</label>
+                      <input
+                        id={"bdoc-name-" + d.key}
+                        value={d.name}
+                        maxLength={120}
+                        placeholder={["Medical report", "Prescription", "Citizenship card"][i % 3]}
+                        onChange={(e) => editDoc(d.key, { name: e.target.value })}
+                      />
+                    </div>
+                    <label className="bdoc-file">
+                      <input
+                        type="file"
+                        accept={documentTypes}
+                        className="sr-only"
+                        onChange={(e) => {
+                          pickFile(d.key, e.target.files?.[0]);
+                          e.target.value = "";
+                        }}
+                      />
+                      {d.file ? (
+                        <>
+                          <FileText size={18} aria-hidden />
+                          <span className="bdoc-file-name">{d.file.name}</span>
+                          <small>{size(d.file.size)} · Change</small>
+                        </>
+                      ) : (
+                        <>
+                          <Paperclip size={18} aria-hidden />
+                          <span className="bdoc-file-name">Choose file</span>
+                          <small>Photo or PDF</small>
+                        </>
+                      )}
+                    </label>
+                    <button
+                      type="button"
+                      className="bdoc-remove"
+                      aria-label={"Remove " + (d.name || "document " + (i + 1))}
+                      onClick={() =>
+                        setDocs((list) =>
+                          list.length > 1 ? list.filter((x) => x.key !== d.key) : [{ key: d.key + 1, name: "" }],
+                        )
+                      }
+                    >
+                      <Trash2 size={16} aria-hidden />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {docs.length < MAX_BOOKING_DOCUMENTS && (
+                <button
+                  type="button"
+                  className="bdocs-add"
+                  onClick={() => setDocs((list) => [...list, { key: Math.max(...list.map((x) => x.key)) + 1, name: "" }])}
+                >
+                  <Plus size={16} aria-hidden /> Add another document
+                </button>
+              )}
+            </section>
           </>
         )}
 
@@ -298,6 +414,12 @@ export function BookingWizard({
                 <div>
                   <dt>Notes</dt>
                   <dd>{v.notes}</dd>
+                </div>
+              )}
+              {ready.length > 0 && (
+                <div>
+                  <dt>Documents</dt>
+                  <dd>{ready.map((d) => d.name.trim()).join(", ")}</dd>
                 </div>
               )}
             </dl>

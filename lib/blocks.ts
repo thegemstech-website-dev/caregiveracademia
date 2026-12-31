@@ -6,6 +6,7 @@ import { parse } from "./parse";
 import { blockSectionIds, isTextSection } from "./sections";
 import { readForm, type CmsForm } from "./forms";
 import type { Rich } from "./rich";
+import serviceData from "../scripts/data/services.json";
 
 /**
  * Page-wise content from the CMS. A page is a list of blocks in the order the
@@ -77,11 +78,15 @@ const ids = (...values: unknown[]) =>
 const safeUrl = (url: string) =>
   /^(https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i.test(url.trim()) ? url.trim() : "";
 
+/** The areas of care loaded by scripts/seed-services.mjs: their posts are services. */
+const serviceAreas = new Set<string>(serviceData.categories.map((c) => c.slug));
 /**
  * Where a post lives. Courses and guides have their own designed pages; every
  * other post, team members included, gets the shared post page.
  */
 export function postHref(slug: string, category?: Term | null) {
+  // Service posts open their service page directly (an unknown new area still works through /posts/, which redirects).
+  if (category && serviceAreas.has(category.slug)) return "/services/" + slug;
   switch (category?.slug) {
     case "courses":
       return "/courses/" + slug;
@@ -108,7 +113,9 @@ function card(v: Raw): Card | null {
     id: num(v.id),
     title: text(v.title).trim() || slug,
     slug,
-    excerpt: text(v.excerpt),
+    // The CMS fills an empty excerpt from the post's first words; for services that is
+    // the "Service details" list, which reads badly on a card, so it is left out.
+    excerpt: /^\s*Service details\b/i.test(text(v.excerpt)) ? "" : text(v.excerpt),
     image: safeUrl(text(v.featuredImage)),
     date: text(v.date),
     category,
@@ -517,6 +524,8 @@ export type CmsPost = Card & {
   tagTerms: Term[];
   seoTitle: string;
   seoDesc: string;
+  /** When the post was last changed in the CMS (ISO date), for search engines. */
+  updatedAt: string;
   related: Card[];
 };
 export const getCmsPost = cache(async (slug: string): Promise<CmsPost | undefined> => {
@@ -537,6 +546,7 @@ export const getCmsPost = cache(async (slug: string): Promise<CmsPost | undefine
     tagTerms: list(raw.tagObjects).map(term).filter((t): t is Term => !!t),
     seoTitle: await fill(text(raw.seoTitle) || base.title),
     seoDesc: await fill(text(raw.seoDesc) || base.excerpt),
+    updatedAt: text(raw.updatedAt),
     related,
   };
 });
