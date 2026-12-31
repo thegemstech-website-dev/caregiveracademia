@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import {
   ArrowRight,
   Briefcase,
-  Building2,
   Check,
   FileText,
   GraduationCap,
@@ -44,8 +43,9 @@ export default async function Page() {
     }),
   );
   const others = extras.filter((_, i) => !lists[i]);
-  // Sections in CMS order: the steps, the campus, the separate provider, then the rest.
-  const [points, campus, provider, ...more] = page.sections;
+  // Sections in CMS order: the steps, the campus, then the rest. The GCC Salon Jobs
+  // section still in the CMS is no longer shown.
+  const [points, campus, ...more] = page.sections.filter((s) => !/gcc salon/i.test(s.title));
   const steps = points ? items(points.body) : [];
   const image = photo(page.lead);
 
@@ -127,26 +127,21 @@ export default async function Page() {
         </section>
       )}
 
-      {(campus || provider) && (
+      {campus && (
         <section className="job-band">
           <div className="wrap section job-cards">
-            {[campus, provider].map(
-              (s, i) =>
-                s && (
-                  <article key={s.id} className={i ? "job-card is-provider" : "job-card"}>
-                    <div className="job-card-head">
-                      <span className="job-card-icon" aria-hidden>
-                        {i ? <Building2 size={22} /> : <GraduationCap size={22} />}
-                      </span>
-                      <div>
-                        <small>{i ? "Separate provider" : "At the campus"}</small>
-                        <h2>{s.title}</h2>
-                      </div>
-                    </div>
-                    <Rich nodes={s.body} />
-                  </article>
-                ),
-            )}
+            <article className="job-card">
+              <div className="job-card-head">
+                <span className="job-card-icon" aria-hidden>
+                  <GraduationCap size={22} />
+                </span>
+                <div>
+                  <small>At the campus</small>
+                  <h2>{campus.title}</h2>
+                </div>
+              </div>
+              <Rich nodes={campus.body} />
+            </article>
           </div>
         </section>
       )}

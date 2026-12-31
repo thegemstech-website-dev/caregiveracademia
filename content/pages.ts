@@ -310,9 +310,6 @@ export const pages: Page[] = [
 <h2>Training and guidance</h2>
 <p>The campus can discuss training, your practical experience and career preparation. Training and career support do not guarantee employment, a visa or a particular salary.</p>
 <p><a href="/contact#counselling">Talk to admissions</a></p>
-<h2>GCC Salon Jobs</h2>
-<p>GCC Salon Jobs is a separate recruitment provider in Dubai. Any recruitment arrangements, contracts or payments are handled separately from training.</p>
-<p><a href="https://www.gccsalonjobs.com/">Visit GCC Salon Jobs</a></p>
 <h2>Questions for a recruiter</h2>
 <ul>
 <li>Who is the employer, and where is the work based?</li>
