@@ -3,7 +3,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { api, ApiError } from "./api";
-import type { Booking, CourseApplication, Customer } from "./types";
+import type { Billing, Booking, CourseApplication, Customer } from "./types";
 
 /**
  * The customer's CMS token lives only in this cookie. It is httpOnly, so no
@@ -71,3 +71,14 @@ export async function myCourses() {
 
 /** Published services by category, from the CMS. Empty if none are set up yet. */
 export { getServices, getService } from "../services";
+
+/** This account's own bills and payments, for care and courses. Null while the CMS can't provide them. */
+export async function myBilling() {
+  const { token: t } = await requireCustomer("/account/billing/");
+  try {
+    return await api<Billing>("/customers/me/billing", { token: t });
+  } catch (error) {
+    if (error instanceof ApiError && [404, 501, 503].includes(error.status)) return null;
+    throw error;
+  }
+}

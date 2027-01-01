@@ -108,3 +108,91 @@ export const studentStatuses = {
 export type StudentStatus = keyof typeof studentStatuses;
 export const studentStatus = (s: string) =>
   studentStatuses[s as StudentStatus] || { label: s, tone: "wait", note: "" };
+
+/** Billing, as the CMS shows it to the signed-in account (no staff-only details). */
+export type BillPayment = {
+  number: string;
+  invoice: string | null;
+  amount: number;
+  paidAt: string;
+  method: string;
+  reference: string;
+};
+export type BillInvoice = {
+  number: string;
+  issuedAt: string;
+  dueDate: string | null;
+  notes: string;
+  items: { kind: string; description: string; quantity: number; unitPrice: number; amount: number }[];
+  total: number;
+  paid: number;
+  due: number;
+  status: "PAID" | "PARTIAL" | "UNPAID" | "VOID";
+  payments: BillPayment[];
+};
+export type BillBooking = {
+  number: string;
+  service: string;
+  patient: string;
+  startDate: string;
+  duration: number;
+  durationUnit: string;
+  unitPrice: number | null;
+  total: number | null;
+  priceNote: string;
+  status: string;
+  invoice: string | null;
+};
+export type Billing = {
+  organisation: { name: string; logoUrl: string };
+  care: {
+    totals: {
+      billed: number;
+      paid: number;
+      due: number;
+      status: "NOT_BILLED" | "PAID" | "PARTIAL" | "UNPAID";
+      unbilled: { count: number; amount: number };
+    };
+    bookings: BillBooking[];
+    invoices: BillInvoice[];
+    payments: BillPayment[];
+  };
+  courses: {
+    number: string;
+    course: { slug: string; name: string };
+    status: string;
+    billing: {
+      fee: number | null;
+      discount: number;
+      due: number | null;
+      paid: number;
+      balance: number | null;
+      courseBalance: number | null;
+      courseInvoice: string | null;
+      invoiced: number;
+      status: "NO_FEE" | "PAID" | "PARTIAL" | "UNPAID";
+    };
+    invoices: BillInvoice[];
+    payments: BillPayment[];
+  }[];
+};
+export const npr = (n: number) => "NPR " + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+export const billStatuses = {
+  PAID: { label: "Paid", tone: "ok" },
+  PARTIAL: { label: "Part paid", tone: "wait" },
+  UNPAID: { label: "Unpaid", tone: "due" },
+  VOID: { label: "Cancelled", tone: "off" },
+  NOT_BILLED: { label: "Not billed yet", tone: "off" },
+  NO_FEE: { label: "Fee not set", tone: "off" },
+} as const;
+export const billStatus = (s: string) => billStatuses[s as keyof typeof billStatuses] || { label: s, tone: "wait" };
+export const paymentMethods: Record<string, string> = {
+  CASH: "Cash",
+  BANK: "Bank transfer",
+  QR: "QR payment",
+  ESEWA: "eSewa",
+  KHALTI: "Khalti",
+  CHEQUE: "Cheque",
+  CARD: "Card",
+  OTHER: "Other",
+};

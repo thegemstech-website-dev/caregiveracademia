@@ -1,0 +1,90 @@
+{
+  "id": 139,
+  "title": "Home",
+  "slug": "home",
+  "seoTitle": "Caregiver training in Butwal, Nepal",
+  "seoDesc": "Compare six caregiver courses, {year} fees and practical training hours in Kalikanagar, Butwal. Talk to admissions about the next batch.",
+  "content": {
+    "rows": [],
+    "type": "blocks",
+    "blocks": [
+      {
+        "id": "home-intro",
+        "html": "<h1 class=\"quill-block-drag-hover\">Learn caregiving in Butwal </h1><p class=\"\">Compare six courses, see what they cost and ask our admissions team about your next step.</p><p><img src=\"https://res.cloudinary.com/dmdjusrr9/image/upload/v1798188171/thegemstech-cms/butwal.caregiveracademia.com/images/1798188169686-hero-1536.webp\" alt=\"An instructor guides a caregiver trainee as she checks a practice partner’s pulse.\"></p>",
+        "type": "rich_editor"
+      },
+      {
+        "id": "home-s1",
+        "type": "section",
+        "label": "What would you like to learn?",
+        "sectionIds": [
+          375
+        ]
+      },
+      {
+        "id": "home-s2",
+        "type": "section",
+        "label": "Inside a practical class",
+        "sectionIds": [
+          376
+        ]
+      },
+      {
+        "id": "home-s3",
+        "type": "section",
+        "label": "Compare training costs",
+        "sectionIds": [
+          377
+        ]
+      },
+      {
+        "id": "home-s4",
+        "type": "section",
+        "label": "Common questions",
+        "sectionIds": [
+          378
+        ]
+      },
+      {
+        "id": "home-category-1",
+        "type": "category",
+        "label": "Courses",
+        "limit": 12,
+        "layout": "grid",
+        "columns": 3,
+        "showDate": false,
+        "showImage": true,
+        "sortOrder": "latest",
+        "structure": "standard",
+        "showAuthor": false,
+        "categoryIds": [
+          290
+        ],
+        "showExcerpt": true,
+        "showCategory": true
+      }
+    ],
+    "layout": "serial",
+    "pageRole": "default",
+    "showBanner": true,
+    "bannerImage": null,
+    "designSource": "default",
+    "sidebarLayout": "none",
+    "pageTemplateId": ""
+  },
+  "isPublished": true,
+  "isTemplateEnabled": false,
+  "templateAvailable": false,
+  "capabilities": {
+    "richEditor": true,
+    "addBlock": false,
+    "rowColumn": false,
+    "advancedBlocks": false
+  },
+  "websiteId": 29,
+  "createdAt": "2026-12-25T08:42:53.344Z",
+  "updatedAt": "2026-12-27T02:58:13.960Z",
+  "categories": [],
+  "sections": [],
+  "posts": []
+}

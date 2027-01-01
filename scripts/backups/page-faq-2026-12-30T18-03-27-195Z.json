@@ -1,0 +1,90 @@
+{
+  "id": 148,
+  "title": "FAQs",
+  "slug": "faq",
+  "seoTitle": "Caregiver training FAQs",
+  "seoDesc": "Find answers about admissions, schedules, course fees, certificates and support for students at the Butwal campus.",
+  "content": {
+    "type": "blocks",
+    "blocks": [
+      {
+        "id": "faq-intro",
+        "html": "<h1>Frequently asked questions</h1>",
+        "type": "rich_editor"
+      },
+      {
+        "id": "faq-s1",
+        "type": "section",
+        "label": "Courses",
+        "sectionIds": [
+          352
+        ]
+      },
+      {
+        "id": "faq-s2",
+        "type": "section",
+        "label": "Schedules",
+        "sectionIds": [
+          353
+        ]
+      },
+      {
+        "id": "faq-s3",
+        "type": "section",
+        "label": "Fees",
+        "sectionIds": [
+          354
+        ]
+      },
+      {
+        "id": "faq-s4",
+        "type": "section",
+        "label": "Admissions",
+        "sectionIds": [
+          355
+        ]
+      },
+      {
+        "id": "faq-s5",
+        "type": "section",
+        "label": "Certificates",
+        "sectionIds": [
+          356
+        ]
+      },
+      {
+        "id": "faq-s6",
+        "type": "section",
+        "label": "Campus visits",
+        "sectionIds": [
+          357
+        ]
+      },
+      {
+        "id": "faq-s7",
+        "type": "section",
+        "label": "Student support",
+        "sectionIds": [
+          358
+        ]
+      }
+    ],
+    "designSource": "default",
+    "sidebarLayout": "none"
+  },
+  "isPublished": true,
+  "isTemplateEnabled": false,
+  "templateAvailable": false,
+  "capabilities": {
+    "richEditor": true,
+    "addBlock": false,
+    "rowColumn": false,
+    "advancedBlocks": false
+  },
+  "websiteId": 29,
+  "createdAt": "2026-12-25T08:42:53.943Z",
+  "updatedAt": "2026-12-26T04:47:49.963Z",
+  "categories": [],
+  "sections": [],
+  "posts": []
+}

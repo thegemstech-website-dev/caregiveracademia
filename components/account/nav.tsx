@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarPlus, ClipboardList, GraduationCap, KeyRound, UserRound } from "lucide-react";
+import { CalendarPlus, ClipboardList, GraduationCap, Wallet, KeyRound, UserRound } from "lucide-react";
 import { LogoutButton } from "./forms";
 
 /** What an account can do: services as a customer, courses as a student. Nothing else of the CMS. */
@@ -10,6 +10,7 @@ const links = [
   { href: "/account/bookings/", label: "My Bookings", icon: ClipboardList },
   { href: "/account/book/", label: "Book a Service", icon: CalendarPlus },
   { href: "/account/courses/", label: "My Courses", icon: GraduationCap },
+  { href: "/account/billing/", label: "Billing", icon: Wallet },
   { href: "/account/password/", label: "Change Password", icon: KeyRound },
 ];
 

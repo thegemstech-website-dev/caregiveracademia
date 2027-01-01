@@ -1,0 +1,34 @@
+{
+  "id": 138,
+  "title": "Site details",
+  "slug": "site-details",
+  "seoTitle": null,
+  "seoDesc": null,
+  "content": {
+    "type": "blocks",
+    "blocks": [
+      {
+        "id": "site-details-text",
+        "html": "<h3>Student support phone</h3>\n<p>+977 9705414482</p>\n<h3>Opening hours</h3>\n<p>Sunday–Friday, 7 am–6 pm</p>\n<h3>Closed</h3>\n<p>Saturday closed</p>\n<h3>Course fee year</h3>\n<p>2026</p>\n<h3>Operated by</h3>\n<p>National Aged Care and Research Consultant Pvt. Ltd.</p>\n<h3>Operator logo</h3>\n<p><img src=\"https://res.cloudinary.com/dmdjusrr9/image/upload/v1798295740/thegemstech-cms/butwal.caregiveracademia.com/media/1798295739115-national-aged-care-and-research-consultant-pvt-ltd.png\" alt=\"National Aged Care and Research Consultant Pvt. Ltd.\"></p>\n<h3>Map link</h3>\n<p>https://share.google/5jly3PoSMq3bGUkSk</p>\n<h3>Admission portal link</h3>\n<p>https://crm.caregiveracademia.com/student-info?branch=Butwal</p>\n<h3>Certificate check link</h3>\n<p>https://crm.caregiveracademia.com/certificate</p>",
+        "type": "rich_editor"
+      }
+    ],
+    "designSource": "default",
+    "sidebarLayout": "none"
+  },
+  "isPublished": true,
+  "isTemplateEnabled": false,
+  "templateAvailable": false,
+  "capabilities": {
+    "richEditor": true,
+    "addBlock": false,
+    "rowColumn": false,
+    "advancedBlocks": false
+  },
+  "websiteId": 29,
+  "createdAt": "2026-12-25T08:42:49.262Z",
+  "updatedAt": "2026-12-26T14:36:02.422Z",
+  "categories": [],
+  "sections": [],
+  "posts": []
+}
