@@ -1,0 +1,60 @@
+{
+  "id": 142,
+  "title": "Courses",
+  "slug": "courses",
+  "seoTitle": "Compare caregiver courses in Butwal",
+  "seoDesc": "Compare tuition, hours, skills and language study across all six caregiver training courses in Butwal.",
+  "content": {
+    "type": "blocks",
+    "blocks": [
+      {
+        "id": "courses-text",
+        "html": "<h1>Find your caregiver course</h1>\n<p>Choose two or three courses to compare their focus, training hours and fees side by side.</p>",
+        "type": "rich_editor"
+      },
+      {
+        "id": "courses-category-1",
+        "type": "category",
+        "label": "Courses",
+        "limit": 12,
+        "layout": "grid",
+        "columns": 3,
+        "showDate": false,
+        "showImage": true,
+        "sortOrder": "latest",
+        "structure": "standard",
+        "showAuthor": false,
+        "categoryIds": [
+          290
+        ],
+        "showExcerpt": true,
+        "showCategory": true
+      },
+      {
+        "id": "courses-text-course-help-card",
+        "type": "section",
+        "label": "Course help card (page text)",
+        "sectionIds": [
+          396
+        ]
+      }
+    ],
+    "designSource": "default",
+    "sidebarLayout": "none"
+  },
+  "isPublished": true,
+  "isTemplateEnabled": false,
+  "templateAvailable": false,
+  "capabilities": {
+    "richEditor": true,
+    "addBlock": false,
+    "rowColumn": false,
+    "advancedBlocks": false
+  },
+  "websiteId": 29,
+  "createdAt": "2026-12-25T08:42:53.536Z",
+  "updatedAt": "2026-12-30T17:49:27.137Z",
+  "categories": [],
+  "sections": [],
+  "posts": []
+}

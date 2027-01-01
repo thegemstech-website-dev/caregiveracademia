@@ -1,0 +1,68 @@
+{
+  "id": 145,
+  "title": "About",
+  "slug": "about",
+  "seoTitle": "Meet the Butwal team",
+  "seoDesc": "Get to know the trainers, student support and management team behind National Aged Care and Research Consultant Pvt. Ltd in Rupandehi, Nepal.",
+  "content": {
+    "type": "blocks",
+    "blocks": [
+      {
+        "id": "about-intro",
+        "html": "<h1>Meet the people behind the Butwal campus</h1>\n<p>For students in western Nepal, travelling to Kathmandu to train can mean leaving family or work behind. The Butwal campus brings caregiver education closer to home, with classes and practical learning in Kalikanagar.</p>\n<p>{operator} operates the Butwal branch as a franchise partner of Caregiver Academia, teaching its caregiver curriculum locally.</p>",
+        "type": "rich_editor"
+      },
+      {
+        "id": "about-s1",
+        "type": "section",
+        "label": "Training in Kalikanagar",
+        "sectionIds": [
+          362
+        ]
+      },
+      {
+        "id": "about-s2",
+        "type": "section",
+        "label": "Course certificates",
+        "sectionIds": [
+          363
+        ]
+      },
+      {
+        "id": "about-category-1",
+        "type": "category",
+        "label": "Team",
+        "limit": 12,
+        "layout": "grid",
+        "columns": 3,
+        "showDate": false,
+        "showImage": true,
+        "sortOrder": "manual",
+        "structure": "standard",
+        "showAuthor": false,
+        "categoryIds": [
+          291
+        ],
+        "showExcerpt": true,
+        "showCategory": true
+      }
+    ],
+    "designSource": "default",
+    "sidebarLayout": "none"
+  },
+  "isPublished": true,
+  "isTemplateEnabled": false,
+  "templateAvailable": false,
+  "capabilities": {
+    "richEditor": true,
+    "addBlock": false,
+    "rowColumn": false,
+    "advancedBlocks": false
+  },
+  "websiteId": 29,
+  "createdAt": "2026-12-25T08:42:53.717Z",
+  "updatedAt": "2026-12-26T14:50:41.849Z",
+  "categories": [],
+  "sections": [],
+  "posts": []
+}

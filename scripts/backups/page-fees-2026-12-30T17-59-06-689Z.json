@@ -1,0 +1,84 @@
+{
+  "id": 143,
+  "title": "Fees",
+  "slug": "fees",
+  "seoTitle": "Caregiver course fees in Butwal, Nepal {year}",
+  "seoDesc": "See all six published course fees in Nepalese rupees, compare training hours and ask for the final price for your batch.",
+  "content": {
+    "type": "blocks",
+    "blocks": [
+      {
+        "id": "fees-intro",
+        "html": "<h1>Caregiver course fees in Butwal</h1>\n<p>All amounts are in Nepalese rupees (NPR). Confirm your batch’s final fee with admissions before you pay.</p>",
+        "type": "rich_editor"
+      },
+      {
+        "id": "fees-s1",
+        "type": "section",
+        "label": "About training hours",
+        "sectionIds": [
+          366
+        ]
+      },
+      {
+        "id": "fees-s2",
+        "type": "section",
+        "label": "What the fee covers",
+        "sectionIds": [
+          367
+        ]
+      },
+      {
+        "id": "fees-s3",
+        "type": "section",
+        "label": "Costs to ask about",
+        "sectionIds": [
+          368
+        ]
+      },
+      {
+        "id": "fees-s4",
+        "type": "section",
+        "label": "Payment questions",
+        "sectionIds": [
+          369
+        ]
+      },
+      {
+        "id": "fees-category-1",
+        "type": "category",
+        "label": "Courses",
+        "limit": 12,
+        "layout": "grid",
+        "columns": 3,
+        "showDate": false,
+        "showImage": true,
+        "sortOrder": "latest",
+        "structure": "standard",
+        "showAuthor": false,
+        "categoryIds": [
+          290
+        ],
+        "showExcerpt": true,
+        "showCategory": true
+      }
+    ],
+    "designSource": "default",
+    "sidebarLayout": "none"
+  },
+  "isPublished": true,
+  "isTemplateEnabled": false,
+  "templateAvailable": false,
+  "capabilities": {
+    "richEditor": true,
+    "addBlock": false,
+    "rowColumn": false,
+    "advancedBlocks": false
+  },
+  "websiteId": 29,
+  "createdAt": "2026-12-25T08:42:53.597Z",
+  "updatedAt": "2026-12-26T04:50:48.216Z",
+  "categories": [],
+  "sections": [],
+  "posts": []
+}
