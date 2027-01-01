@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ClipboardList,
   GraduationCap,
+  Wallet,
   KeyRound,
   LogIn,
   LogOut,
@@ -22,6 +23,7 @@ const links = [
   { href: "/account/bookings/", label: "My Bookings", icon: ClipboardList },
   { href: "/account/book/", label: "Book a Service", icon: CalendarPlus },
   { href: "/account/courses/", label: "My Courses", icon: GraduationCap },
+  { href: "/account/billing/", label: "Billing", icon: Wallet },
   { href: "/account/password/", label: "Change Password", icon: KeyRound },
 ];
 
